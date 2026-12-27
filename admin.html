@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wasat Foundation — Admin</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+    .hidden { display: none; }
+    .card { border: 1px solid #ddd; border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem; }
+    input, textarea, button { display: block; width: 100%; margin: 0.5rem 0; padding: 0.65rem; }
+    button { cursor: pointer; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid #eee; padding: 0.5rem; text-align: left; }
+  </style>
+</head>
+<body>
+  <div id="login-view" class="card">
+    <h2>Admin Sign In</h2>
+    <input id="email" type="email" placeholder="rafiabdullahalmd@gmail.com" />
+    <input id="password" type="password" placeholder="Password" />
+    <button id="login-btn">Sign In</button>
+    <p id="auth-msg"></p>
+  </div>
+
+  <div id="app-view" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2>Wasat Foundation Admin</h2>
+      <button id="logout-btn" style="width:auto;">Sign Out</button>
+    </div>
+
+    <div class="card">
+      <h3>Website Content (No-Code Edit)</h3>
+      <input id="hero-h1" placeholder="Hero headline (English)" />
+      <input id="bkash-num" placeholder="bKash number" />
+      <button id="save-content-btn">Save Content</button>
+      <p id="content-msg"></p>
+    </div>
+
+    <div class="card">
+      <h3>Upload Photo to <code>site-images</code></h3>
+      <input id="photo-file" type="file" accept="image/*" />
+      <button id="upload-photo-btn">Upload Image</button>
+      <p id="upload-msg"></p>
+    </div>
+
+    <div class="card">
+      <h3>Pending &amp; Approved Donations</h3>
+      <table>
+        <thead>
+          <tr><th>Donor</th><th>Amount</th><th>Method</th><th>TrxID</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody id="donations-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://wltzygqskijiiljcappu.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_xB9xd162mxqfzpZMd7hW8A_o-FqJAYW";
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const loginView = document.getElementById("login-view");
+    const appView = document.getElementById("app-view");
+
+    async function checkSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) {
+        loginView.classList.add("hidden");
+        appView.classList.remove("hidden");
+        loadDashboard();
+      } else {
+        loginView.classList.remove("hidden");
+        appView.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("login-btn").onclick = async () => {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      document.getElementById("auth-msg").textContent = error ? error.message : "";
+      checkSession();
+    };
+
+    document.getElementById("logout-btn").onclick = async () => {
+      await sb.auth.signOut();
+      checkSession();
+    };
+
+    async function loadDashboard() {
+      const { data: content } = await sb.from("site_content").select("key,value");
+      const map = Object.fromEntries((content || []).map(r => [r.key, r.value]));
+      document.getElementById("hero-h1").value = map.hero_h1_en || "";
+      document.getElementById("bkash-num").value = map.bkash_number || "";
+      loadDonations();
+    }
+
+    document.getElementById("save-content-btn").onclick = async () => {
+      const rows = [
+        { key: "hero_h1_en", label: "Hero Headline (English)", value: document.getElementById("hero-h1").value },
+        { key: "bkash_number", label: "bKash Number", value: document.getElementById("bkash-num").value }
+      ];
+      const { error } = await sb.from("site_content").upsert(rows, { onConflict: "key" });
+      document.getElementById("content-msg").textContent = error ? error.message : "Saved!";
+    };
+
+    document.getElementById("upload-photo-btn").onclick = async () => {
+      const file = document.getElementById("photo-file").files[0];
+      if (!file) return;
+      const path = `uploads/${Date.now()}-${file.name}`;
+      const { error } = await sb.storage.from("site-images").upload(path, file);
+      if (error) return (document.getElementById("upload-msg").textContent = error.message);
+      const { data } = sb.storage.from("site-images").getPublicUrl(path);
+      document.getElementById("upload-msg").textContent = "Uploaded: " + data.publicUrl;
+    };
+
+    async function loadDonations() {
+      const { data } = await sb.from("donations").select("*").order("created_at", { ascending: false });
+      const tbody = document.getElementById("donations-body");
+      tbody.innerHTML = (data || []).map(d => `
+        <tr>
+          <td>${d.donor_name}</td>
+          <td>${d.amount} ${d.currency}</td>
+          <td>${d.payment_method}</td>
+          <td>${d.trx_id || "-"}</td>
+          <td>${d.status}</td>
+          <td><button onclick="approveDonation('${d.id}')">Approve</button></td>
+        </tr>
+      `).join("");
+    }
+
+    window.approveDonation = async (id) => {
+      await sb.from("donations").update({ status: "Approved" }).eq("id", id);
+      loadDonations();
+    };
+
+    checkSession();
+  </script>
+</body>
+</html>
