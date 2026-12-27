@@ -90,19 +90,37 @@
   z-index: 0;
 }
 
-/* Hero & pre-footer: low opacity so white text stays crisp */
-.islamic-pattern-light::before {
-  opacity: 0.16;
+/* Shared seamless strapwork layer */
+.islamic-pattern-light,
+.islamic-pattern-indigo {
+  position: relative;
 }
 
-/* Lower light/lavender sections: same strapwork, softly tinted to match #4A55D6 */
+.islamic-pattern-light::before,
 .islamic-pattern-indigo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("https://wltzygqskijiiljcappu.supabase.co/storage/v1/object/public/site-images/uploads/Gemini_Generated_Image_49f474b61f1479de.jpeg");
+  background-size: 320px 320px;
+  background-repeat: repeat;
+  background-position: center;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Much softer opacity on #4A55D6 so headlines & subtitles stay sharp */
+.islamic-pattern-light::before {
   opacity: 0.08;
-  filter: hue-rotate(0deg) saturate(1.1);
+}
+
+/* Subtle indigo-tinted match on light/lavender sections */
+.islamic-pattern-indigo::before {
+  opacity: 0.05;
   mix-blend-mode: multiply;
 }
 
-/* Keep direct section content above the pattern layer */
+/* Keep direct content above the pattern */
 .islamic-pattern-light > *,
 .islamic-pattern-indigo > * {
   position: relative;
@@ -213,7 +231,7 @@
   <!-- =====================================================
        1. FLOATING WHITE PILL NAVIGATION BAR OVER #4A55D6
        ===================================================== -->
-  <div class="bg-indigoMain pt-4 pb-2 px-3 sm:px-6 lg:px-8 sticky top-0 z-50">
+  <div class="bg-indigoMain islamic-pattern-light overflow-hidden pt-4 pb-2 px-3 sm:px-6 lg:px-8 sticky top-0 z-50">
     <header class="max-w-7xl mx-auto bg-white rounded-full shadow-lg px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-3">
       <!-- Brand Logo (Custom Arabic وسط SVG in Indigo #4A55D6 & Coral #FF5E2B) -->
       <button onclick="navigate('home')" class="flex items-center gap-2.5 text-left focus:outline-none group shrink-0">
