@@ -70,68 +70,49 @@
       letter-spacing: -0.01em;
     }
 
- /* Shared seamless strapwork base (same pattern everywhere) */
-.islamic-pattern-light,
-.islamic-pattern-indigo {
-  position: relative;
-  overflow: hidden;
-}
+    /* Shared seamless strapwork layer (same pattern everywhere) */
+    .islamic-pattern-light,
+    .islamic-pattern-indigo {
+      position: relative;
+      overflow: hidden;
+    }
 
-.islamic-pattern-light::before,
-.islamic-pattern-indigo::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: url("https://wltzygqskijiiljcappu.supabase.co/storage/v1/object/public/site-images/uploads/Gemini_Generated_Image_49f474b61f1479de.jpeg");
-  background-size: 320px 320px;
-  background-repeat: repeat;
-  background-position: center;
-  pointer-events: none;
-  z-index: 0;
-}
+    .islamic-pattern-light::before,
+    .islamic-pattern-indigo::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: url("https://wltzygqskijiiljcappu.supabase.co/storage/v1/object/public/site-images/uploads/Gemini_Generated_Image_49f474b61f1479de.jpeg");
+      background-size: 320px 320px;
+      background-repeat: repeat;
+      background-position: center;
+      pointer-events: none;
+      z-index: 0;
+    }
 
-/* Shared seamless strapwork layer */
-.islamic-pattern-light,
-.islamic-pattern-indigo {
-  position: relative;
-}
+    /* Much softer opacity on #4A55D6 so headlines & subtitles stay sharp */
+    .islamic-pattern-light::before {
+      opacity: 0.08;
+    }
 
-.islamic-pattern-light::before,
-.islamic-pattern-indigo::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: url("https://wltzygqskijiiljcappu.supabase.co/storage/v1/object/public/site-images/uploads/Gemini_Generated_Image_49f474b61f1479de.jpeg");
-  background-size: 320px 320px;
-  background-repeat: repeat;
-  background-position: center;
-  pointer-events: none;
-  z-index: 0;
-}
+    /* Subtle indigo-tinted match on light/lavender sections */
+    .islamic-pattern-indigo::before {
+      opacity: 0.05;
+      mix-blend-mode: multiply;
+    }
 
-/* Much softer opacity on #4A55D6 so headlines & subtitles stay sharp */
-.islamic-pattern-light::before {
-  opacity: 0.08;
-}
+    /* Keep direct content above the pattern */
+    .islamic-pattern-light > *,
+    .islamic-pattern-indigo > * {
+      position: relative;
+      z-index: 1;
+    }
 
-/* Subtle indigo-tinted match on light/lavender sections */
-.islamic-pattern-indigo::before {
-  opacity: 0.05;
-  mix-blend-mode: multiply;
-}
-
-/* Keep direct content above the pattern */
-.islamic-pattern-light > *,
-.islamic-pattern-indigo > * {
-  position: relative;
-  z-index: 1;
-}
-    
-/* Arch framing for the 3 room photos AND the bottom pre-footer card */
-.islamic-arch {
-  border-radius: 9999px 9999px 24px 24px;
-  overflow: hidden;
-}
+    /* Arch framing for the 3 room photos AND the bottom pre-footer card */
+    .islamic-arch {
+      border-radius: 9999px 9999px 24px 24px;
+      overflow: hidden;
+    }
 
     /* SPA View Switching */
     .view-section {
@@ -232,7 +213,7 @@
        1. FLOATING WHITE PILL NAVIGATION BAR OVER #4A55D6
        ===================================================== -->
   <div class="bg-indigoMain islamic-pattern-light overflow-hidden pt-4 pb-2 px-3 sm:px-6 lg:px-8 sticky top-0 z-50">
-    <header class="max-w-7xl mx-auto bg-white rounded-full shadow-lg px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-3">
+    <header class="relative z-10 max-w-7xl mx-auto bg-white rounded-full shadow-lg px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-3">
       <!-- Brand Logo (Custom Arabic وسط SVG in Indigo #4A55D6 & Coral #FF5E2B) -->
       <button onclick="navigate('home')" class="flex items-center gap-2.5 text-left focus:outline-none group shrink-0">
         <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-lavender/45 flex items-center justify-center border border-indigoMain/15 transition-transform group-hover:scale-105">
@@ -247,7 +228,7 @@
         </div>
       </button>
 
-     <!-- Desktop Navigation -->
+      <!-- Desktop Navigation -->
       <nav class="hidden lg:flex items-center gap-5 text-[14px] font-bold text-charcoal">
         <button onclick="navigate('home')" class="nav-btn hover:text-coral transition-colors" data-nav="home" data-i18n="nav_home">Home</button>
         <button onclick="navigate('about')" class="nav-btn hover:text-coral transition-colors" data-nav="about" data-i18n="nav_about">About Us</button>
@@ -273,7 +254,7 @@
     </header>
 
     <!-- Mobile Menu -->
-    <div id="mobileMenu" class="hidden lg:hidden max-w-7xl mx-auto mt-2 bg-white rounded-3xl shadow-xl border border-borderSoft p-4">
+    <div id="mobileMenu" class="relative z-10 hidden lg:hidden max-w-7xl mx-auto mt-2 bg-white rounded-3xl shadow-xl border border-borderSoft p-4">
       <div class="flex flex-col gap-1 text-sm font-bold text-charcoal">
         <button onclick="navigate('home')" class="text-left px-4 py-2.5 rounded-2xl hover:bg-lavender/30" data-i18n="nav_home">Home</button>
         <button onclick="navigate('about')" class="text-left px-4 py-2.5 rounded-2xl hover:bg-lavender/30" data-i18n="nav_about">About Us</button>
@@ -291,8 +272,7 @@
   <section id="view-home" class="view-section active">
 
     <!-- 2. HERO SECTION WITH ISLAMIC GEOMETRIC PATTERN & DONATION BOX -->
-    <div class="bg-indigoMain text-white pt-10 sm:pt-14 pb-16 sm:pb-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-      <div class="absolute inset-0 islamic-pattern-light opacity-90 pointer-events-none"></div>
+    <div class="bg-indigoMain islamic-pattern-light text-white pt-10 sm:pt-14 pb-16 sm:pb-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
       <div class="hidden lg:block absolute -bottom-28 -left-24 w-80 h-80 rounded-full bg-lavender/20 pointer-events-none"></div>
       <div class="hidden lg:block absolute top-10 right-1/3 w-48 h-48 rounded-full border border-white/15 pointer-events-none"></div>
 
@@ -345,14 +325,12 @@
           <div class="float-slow bg-white text-charcoal rounded-[32px] p-6 sm:p-7 shadow-2xl border border-borderSoft">
             <div class="flex items-center justify-between gap-2 mb-4">
               <span class="text-xs font-extrabold uppercase tracking-wider text-indigoMain" data-i18n="box_title">Donation &amp; Pledge Box</span>
-              <!-- Currency Switcher USD / BDT -->
               <div class="inline-flex rounded-full bg-lavender/40 p-0.5 text-[11px] font-extrabold">
                 <button type="button" id="currUsdBtn" onclick="setCurrency('USD')" class="px-2.5 py-1 rounded-full bg-indigoMain text-white transition-all">USD $</button>
                 <button type="button" id="currBdtBtn" onclick="setCurrency('BDT')" class="px-2.5 py-1 rounded-full text-charcoal transition-all">BDT ৳</button>
               </div>
             </div>
 
-            <!-- Category Tabs -->
             <div class="grid grid-cols-4 gap-1 bg-borderSoft/50 p-1 rounded-2xl mb-4 text-[11px] font-extrabold">
               <button type="button" onclick="setCategory('Sadaqah')" data-cat="Sadaqah" class="cat-btn py-2 rounded-xl bg-coral text-white transition-all">Sadaqah</button>
               <button type="button" onclick="setCategory('Zakat')" data-cat="Zakat" class="cat-btn py-2 rounded-xl text-charcoal hover:bg-white transition-all">Zakat</button>
@@ -360,22 +338,17 @@
               <button type="button" onclick="setCategory('General')" data-cat="General" class="cat-btn py-2 rounded-xl text-charcoal hover:bg-white transition-all">General</button>
             </div>
 
-            <!-- Once | Monthly Toggle -->
             <div class="grid grid-cols-2 gap-1 border border-borderSoft p-1 rounded-2xl mb-4 text-xs font-extrabold">
               <button type="button" onclick="setFreq('Once')" data-freq="Once" class="freq-btn py-2 rounded-xl bg-indigoMain text-white transition-all" data-i18n="box_once">Once</button>
               <button type="button" onclick="setFreq('Monthly')" data-freq="Monthly" class="freq-btn py-2 rounded-xl text-charcoal hover:bg-lavender/30 transition-all" data-i18n="box_monthly">Monthly</button>
             </div>
 
-            <!-- Preset Amounts -->
-            <div id="presetAmountsGrid" class="grid grid-cols-4 gap-2 mb-3">
-              <!-- Populated dynamically by JS based on USD/BDT -->
-            </div>
+            <div id="presetAmountsGrid" class="grid grid-cols-4 gap-2 mb-3"></div>
 
             <div id="customAmountWrap" class="hidden mb-3">
               <input id="customAmountInput" type="number" min="1" placeholder="Enter custom amount" oninput="updateCustomAmount(this.value)" class="w-full px-4 py-2.5 rounded-xl border border-borderSoft text-sm font-bold focus:outline-none focus:border-indigoMain" />
             </div>
 
-            <!-- Progress Bar -->
             <div class="mb-4">
               <div class="flex justify-between text-[11px] font-bold text-slateMuted mb-1.5">
                 <span id="liveRaisedLabel">Raised: $0 (Pre-Launch)</span>
@@ -386,7 +359,6 @@
               </div>
             </div>
 
-            <!-- Payment Method Badges -->
             <div class="flex items-center justify-center gap-2 mb-4 text-[10px] font-extrabold text-slateMuted">
               <span class="px-2 py-1 rounded-lg bg-salmon/20 text-charcoal border border-salmon/40">bKash</span>
               <span class="px-2 py-1 rounded-lg bg-coral/10 text-coral border border-coral/30">Nagad</span>
@@ -404,10 +376,8 @@
     </div>
 
     <!-- 3. QURAN & HADITH ON CARING FOR ORPHANS -->
-    <div class="bg-white py-16 sm:py-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden border-b border-borderSoft">
-      <div class="absolute inset-0 islamic-pattern-indigo pointer-events-none"></div>
+    <div class="bg-white islamic-pattern-indigo py-16 sm:py-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden border-b border-borderSoft">
       <div class="max-w-7xl mx-auto relative z-10">
-        <!-- Bismillah Calligraphy Header -->
         <div class="text-center max-w-3xl mx-auto mb-12 reveal">
           <p class="font-arabic text-3xl sm:text-5xl font-bold text-indigoMain mb-3 leading-relaxed" dir="rtl">
             بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
@@ -428,7 +398,6 @@
         </div>
 
         <div class="grid md:grid-cols-3 gap-6">
-          <!-- Surah Ad-Duha (93:9) -->
           <div class="bg-white rounded-3xl p-7 border border-borderSoft shadow-sm card-hover flex flex-col justify-between reveal">
             <div>
               <div class="flex items-center justify-between mb-5">
@@ -447,7 +416,6 @@
             </div>
           </div>
 
-          <!-- Surah Al-Baqarah (2:220) -->
           <div class="bg-lavender/25 rounded-3xl p-7 border border-lavender shadow-sm card-hover flex flex-col justify-between reveal">
             <div>
               <div class="flex items-center justify-between mb-5">
@@ -466,7 +434,6 @@
             </div>
           </div>
 
-          <!-- Hadith - Sahih al-Bukhari (5304) -->
           <div class="bg-white rounded-3xl p-7 border border-borderSoft shadow-sm card-hover flex flex-col justify-between reveal">
             <div>
               <div class="flex items-center justify-between mb-5">
@@ -488,7 +455,7 @@
       </div>
     </div>
 
-    <!-- 4. SOFT LAVENDER (#C9B6F2) MISSION & 3 PILLARS WITH STOCK PHOTOS -->
+    <!-- 4. SOFT LAVENDER (#C9B6F2) MISSION & 3 PILLARS -->
     <div class="bg-lavender/35 py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
       <div class="max-w-7xl mx-auto">
         <div class="text-center max-w-3xl mx-auto mb-12 reveal">
@@ -504,7 +471,6 @@
         </div>
 
         <div class="grid md:grid-cols-3 gap-6">
-          <!-- Pillar 1 -->
           <div class="bg-white rounded-3xl overflow-hidden border border-borderSoft card-hover reveal">
             <div class="h-48 overflow-hidden relative">
               <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=800&q=80" onerror="this.src='https://placehold.co/800x500/4A55D6/FFFFFF?text=Modern+Education'" alt="Modern Education" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
@@ -518,7 +484,6 @@
             </div>
           </div>
 
-          <!-- Pillar 2 -->
           <div class="bg-white rounded-3xl overflow-hidden border border-borderSoft card-hover reveal">
             <div class="h-48 overflow-hidden relative">
               <img src="https://images.unsplash.com/photo-1585036156171-384164a8c675?auto=format&fit=crop&w=800&q=80" onerror="this.src='https://placehold.co/800x500/C9B6F2/1F1F24?text=Islamic+Tarbiyah'" alt="Islamic Tarbiyah" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
@@ -532,7 +497,6 @@
             </div>
           </div>
 
-          <!-- Pillar 3 -->
           <div class="bg-white rounded-3xl overflow-hidden border border-borderSoft card-hover reveal">
             <div class="h-48 overflow-hidden relative">
               <img src="https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=800&q=80" onerror="this.src='https://placehold.co/800x500/FF9E80/1F1F24?text=Digital+Empowerment'" alt="Digital Empowerment" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
@@ -549,7 +513,7 @@
       </div>
     </div>
 
-    <!-- 5. PHASE 1 PILOT BLUEPRINT WITH ARCH-FRAMED STOCK INTERIORS -->
+    <!-- 5. PHASE 1 PILOT BLUEPRINT -->
     <div class="bg-white py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
       <div class="max-w-7xl mx-auto">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 reveal">
@@ -564,15 +528,7 @@
           </p>
         </div>
 
-        <!-- Pilot Stats Row -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-12 reveal">
-          <div class="rounded-2xl bg-indigoMain text-white p-5 shadow-sm"><div class="font-display text-3xl font-extrabold">5</div><div class="text-xs font-bold text-white/85 mt-1">Residential Children (8–18)</div></div>
-          <div class="rounded-2xl bg-lavender text-charcoal p-5 shadow-sm"><div class="font-display text-3xl font-extrabold">10–15</div><div class="text-xs font-bold text-charcoal/80 mt-1">Scholarship Students</div></div>
-          <div class="rounded-2xl bg-coral text-white p-5 shadow-sm"><div class="font-display text-3xl font-extrabold">3–4</div><div class="text-xs font-bold text-white/90 mt-1">Dedicated Staff Members</div></div>
-          <div class="rounded-2xl bg-salmon/45 text-charcoal p-5 shadow-sm"><div class="font-display text-3xl font-extrabold">Jan 2028</div><div class="text-xs font-bold text-charcoal/80 mt-1">Official Launch Date</div></div>
-        </div>
-
-        <!-- Pilot Stats Row -->
+        <!-- Pilot Stats Row (Single Row) -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-12 reveal">
           <div class="rounded-2xl bg-indigoMain text-white p-5 shadow-sm"><div class="font-display text-3xl font-extrabold">5</div><div class="text-xs font-bold text-white/85 mt-1">Residential Children (8–18)</div></div>
           <div class="rounded-2xl bg-lavender text-charcoal p-5 shadow-sm"><div class="font-display text-3xl font-extrabold">10–15</div><div class="text-xs font-bold text-charcoal/80 mt-1">Scholarship Students</div></div>
@@ -581,37 +537,38 @@
         </div>
 
         <!-- 3-Room Apartment Arch-Framed Inspiration Cards -->
-<div class="grid md:grid-cols-3 gap-6">
-  <div class="rounded-3xl border border-borderSoft p-5 bg-white card-hover reveal">
-    <div class="h-52 islamic-arch overflow-hidden mb-4 border-2 border-lavender/60 relative">
-      <img id="room1-img" src="https://wltzygqskijiiljcappu.supabase.co/storage/v1/object/public/site-images/uploads/1798410180733-study-hall-feni.PNG" onerror="this.src='https://placehold.co/800x600/C9B6F2/1F1F24?text=Study+Hall'" alt="Study Hall inspiration" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
-      <span class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/90 text-[10px] font-extrabold text-indigoMain shadow-sm whitespace-nowrap">Planned Feni Layout</span>
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="rounded-3xl border border-borderSoft p-5 bg-white card-hover reveal">
+            <div class="h-52 islamic-arch overflow-hidden mb-4 border-2 border-lavender/60 relative">
+              <img id="room1-img" src="https://wltzygqskijiiljcappu.supabase.co/storage/v1/object/public/site-images/uploads/1798410180733-study-hall-feni.PNG" onerror="this.src='https://placehold.co/800x600/C9B6F2/1F1F24?text=Study+Hall'" alt="Study Hall inspiration" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+              <span class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/90 text-[10px] font-extrabold text-indigoMain shadow-sm whitespace-nowrap">Planned Feni Layout</span>
+            </div>
+            <h3 class="font-display font-extrabold text-lg text-charcoal">1. Study Hall &amp; Classroom</h3>
+            <p class="text-xs text-slateMuted mt-1 leading-relaxed">Linear desks for laptop/ICT study, routine whiteboard, educational charts, and floor cushions.</p>
+          </div>
+          <div class="rounded-3xl border border-borderSoft p-5 bg-white card-hover reveal">
+            <div class="h-52 islamic-arch overflow-hidden mb-4 border-2 border-salmon/60 relative">
+              <img id="room2-img" src="https://wltzygqskijiiljcappu.supabase.co/storage/v1/object/public/site-images/uploads/1798410189018-childrens-bedroom-feni..PNG" onerror="this.src='https://placehold.co/800x600/FF9E80/1F1F24?text=Bedroom'" alt="Children bedroom inspiration" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+              <span class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/90 text-[10px] font-extrabold text-coral shadow-sm whitespace-nowrap">Planned Feni Layout</span>
+            </div>
+            <h3 class="font-display font-extrabold text-lg text-charcoal">2. Children’s Bedroom</h3>
+            <p class="text-xs text-slateMuted mt-1 leading-relaxed">2 metal double bunk beds, 1 single bed, uniform 5-drawer wardrobes, and cozy reading nook.</p>
+          </div>
+          <div class="rounded-3xl border border-borderSoft p-5 bg-white card-hover reveal">
+            <div class="h-52 islamic-arch overflow-hidden mb-4 border-2 border-indigoMain/30 relative">
+              <img id="room3-img" src="https://wltzygqskijiiljcappu.supabase.co/storage/v1/object/public/site-images/uploads/1798410196684-dining-area-feni.jpg" onerror="this.src='https://placehold.co/800x600/4A55D6/FFFFFF?text=Dining+Area'" alt="Dining area inspiration" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+              <span class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/90 text-[10px] font-extrabold text-indigoMain shadow-sm whitespace-nowrap">Planned Feni Layout</span>
+            </div>
+            <h3 class="font-display font-extrabold text-lg text-charcoal">3. Dining Area</h3>
+            <p class="text-xs text-slateMuted mt-1 leading-relaxed">Wooden dining table with 6 chairs, service counter, storage bins, and weekly nutritious menu board.</p>
+          </div>
+        </div>
+      </div>
     </div>
-    <h3 class="font-display font-extrabold text-lg text-charcoal">1. Study Hall &amp; Classroom</h3>
-    <p class="text-xs text-slateMuted mt-1 leading-relaxed">Linear desks for laptop/ICT study, routine whiteboard, educational charts, and floor cushions.</p>
-  </div>
-  <div class="rounded-3xl border border-borderSoft p-5 bg-white card-hover reveal">
-    <div class="h-52 islamic-arch overflow-hidden mb-4 border-2 border-salmon/60 relative">
-      <img id="room2-img" src="https://wltzygqskijiiljcappu.supabase.co/storage/v1/object/public/site-images/uploads/1798410189018-childrens-bedroom-feni..PNG" onerror="this.src='https://placehold.co/800x600/FF9E80/1F1F24?text=Bedroom'" alt="Children bedroom inspiration" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
-      <span class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/90 text-[10px] font-extrabold text-coral shadow-sm whitespace-nowrap">Planned Feni Layout</span>
-    </div>
-    <h3 class="font-display font-extrabold text-lg text-charcoal">2. Children’s Bedroom</h3>
-    <p class="text-xs text-slateMuted mt-1 leading-relaxed">2 metal double bunk beds, 1 single bed, uniform 5-drawer wardrobes, and cozy reading nook.</p>
-  </div>
-  <div class="rounded-3xl border border-borderSoft p-5 bg-white card-hover reveal">
-    <div class="h-52 islamic-arch overflow-hidden mb-4 border-2 border-indigoMain/30 relative">
-      <img id="room3-img" src="https://wltzygqskijiiljcappu.supabase.co/storage/v1/object/public/site-images/uploads/1798410196684-dining-area-feni.jpg" onerror="this.src='https://placehold.co/800x600/4A55D6/FFFFFF?text=Dining+Area'" alt="Dining area inspiration" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
-      <span class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/90 text-[10px] font-extrabold text-indigoMain shadow-sm whitespace-nowrap">Planned Feni Layout</span>
-    </div>
-    <h3 class="font-display font-extrabold text-lg text-charcoal">3. Dining Area</h3>
-    <p class="text-xs text-slateMuted mt-1 leading-relaxed">Wooden dining table with 6 chairs, service counter, storage bins, and weekly nutritious menu board.</p>
-  </div>
-</div>
-        
+
     <!-- 6. DAILY SCHEDULE & THREE-POCKET LEDGER -->
     <div id="transparency-section" class="bg-lavender/20 py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-t border-borderSoft">
       <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-10">
-        <!-- Daily Schedule Table -->
         <div class="lg:col-span-6 reveal">
           <span class="inline-block px-3 py-1 rounded-full bg-indigoMain text-white text-[11px] font-extrabold uppercase mb-3">Balanced Routine</span>
           <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal mb-5" data-i18n="sch_title">Daily Schedule (4:30 AM – 10 PM)</h2>
@@ -634,7 +591,6 @@
           </div>
         </div>
 
-        <!-- Three-Pocket Financial Ledger -->
         <div class="lg:col-span-6 reveal">
           <span class="inline-block px-3 py-1 rounded-full bg-coral text-white text-[11px] font-extrabold uppercase mb-3">Transparency</span>
           <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal mb-5" data-i18n="tp_title">Three-Pocket Financial Ledger</h2>
@@ -671,8 +627,7 @@
        VIEW 2: ABOUT US
        ===================================================== -->
   <section id="view-about" class="view-section">
-    <div class="bg-indigoMain text-white py-14 px-4 text-center relative overflow-hidden">
-      <div class="absolute inset-0 islamic-pattern-light opacity-70"></div>
+    <div class="bg-indigoMain islamic-pattern-light text-white py-14 px-4 text-center relative overflow-hidden">
       <div class="relative z-10">
         <h1 class="font-display text-4xl sm:text-5xl font-extrabold mb-2">About Wasat Foundation</h1>
         <p class="font-arabic text-3xl sm:text-4xl font-bold text-lavender my-2">أُمَّةً وَسَطًا</p>
@@ -731,8 +686,7 @@
        VIEW 4: PROGRAMS
        ===================================================== -->
   <section id="view-programs" class="view-section">
-    <div class="bg-indigoMain text-white py-14 px-4 text-center relative overflow-hidden">
-      <div class="absolute inset-0 islamic-pattern-light opacity-70"></div>
+    <div class="bg-indigoMain islamic-pattern-light text-white py-14 px-4 text-center relative overflow-hidden">
       <div class="relative z-10">
         <h1 class="font-display text-4xl sm:text-5xl font-extrabold mb-2">Our Programs</h1>
         <p class="text-sm sm:text-base text-white/85">Four integrated pillars supporting children from intake to launch.</p>
@@ -765,8 +719,7 @@
        VIEW 6: GET INVOLVED
        ===================================================== -->
   <section id="view-involved" class="view-section">
-    <div class="bg-indigoMain text-white py-14 px-4 text-center relative overflow-hidden">
-      <div class="absolute inset-0 islamic-pattern-light opacity-70"></div>
+    <div class="bg-indigoMain islamic-pattern-light text-white py-14 px-4 text-center relative overflow-hidden">
       <div class="relative z-10">
         <h1 class="font-display text-4xl sm:text-5xl font-extrabold mb-2">Get Involved</h1>
         <p class="text-sm sm:text-base text-white/85">Express interest as a volunteer, tutor, or launch supporter.</p>
@@ -796,126 +749,10 @@
   </section>
 
   <!-- =====================================================
-       VIEW 7: FULL ADMIN DASHBOARD
-       ===================================================== -->
-  <section id="view-admin" class="view-section">
-    <div class="bg-charcoal text-white py-12 px-4 text-center">
-      <h1 class="font-display text-3xl sm:text-4xl font-extrabold">Admin Dashboard</h1>
-      <p class="text-sm text-white/75 mt-1">Manage donations, volunteer applications, and subscribers. Backend syncs automatically via Firebase Firestore (with in-memory fallback).</p>
-    </div>
-
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-10">
-      <!-- KPI Summary Cards -->
-      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div class="p-6 rounded-3xl bg-indigoMain text-white shadow-sm">
-          <div class="text-xs font-extrabold uppercase text-white/80">Total Pledged (USD eq.)</div>
-          <div id="adminTotalUsd" class="font-display text-3xl font-extrabold mt-1">$0</div>
-          <div id="adminTotalBdt" class="text-xs text-lavender font-bold mt-1">৳0 total BDT</div>
-        </div>
-        <div class="p-6 rounded-3xl bg-lavender/45 border border-lavender">
-          <div class="text-xs font-extrabold uppercase text-indigoMain">Total Donations</div>
-          <div id="adminDonationCount" class="font-display text-3xl font-extrabold text-charcoal mt-1">0</div>
-          <div class="text-xs text-slateMuted mt-1">bKash, Nagad, Visa, Mastercard</div>
-        </div>
-        <div class="p-6 rounded-3xl bg-salmon/30 border border-salmon/50">
-          <div class="text-xs font-extrabold uppercase text-charcoal">Volunteers</div>
-          <div id="adminVolunteerCount" class="font-display text-3xl font-extrabold text-charcoal mt-1">0</div>
-          <div class="text-xs text-slateMuted mt-1">Pending &amp; approved</div>
-        </div>
-        <div class="p-6 rounded-3xl bg-white border border-borderSoft">
-          <div class="text-xs font-extrabold uppercase text-coral">Subscribers</div>
-          <div id="adminSubCount" class="font-display text-3xl font-extrabold text-charcoal mt-1">0</div>
-          <div class="text-xs text-slateMuted mt-1">Newsletter list</div>
-        </div>
-      </div>
-
-      <!-- Donations Table -->
-      <div class="bg-white rounded-3xl border border-borderSoft shadow-sm overflow-hidden">
-        <div class="p-5 sm:p-6 border-b border-borderSoft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 class="font-display text-xl font-extrabold text-charcoal">Donations Ledger</h2>
-            <p class="text-xs text-slateMuted">Filter by category or payment method, or export CSV.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="filterCategory" onchange="renderAdminTables()" class="px-3 py-2 rounded-xl border border-borderSoft text-xs font-bold bg-white">
-              <option value="ALL">All Categories</option>
-              <option value="Sadaqah">Sadaqah</option>
-              <option value="Zakat">Zakat</option>
-              <option value="Education">Education</option>
-              <option value="General">General</option>
-            </select>
-            <select id="filterMethod" onchange="renderAdminTables()" class="px-3 py-2 rounded-xl border border-borderSoft text-xs font-bold bg-white">
-              <option value="ALL">All Methods</option>
-              <option value="bKash">bKash</option>
-              <option value="Nagad">Nagad</option>
-              <option value="Visa">Visa</option>
-              <option value="Mastercard">Mastercard</option>
-            </select>
-            <button onclick="exportDonationsCSV()" class="px-4 py-2 rounded-xl bg-coral hover:bg-coralDark text-white text-xs font-extrabold inline-flex items-center gap-1.5">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
-            </button>
-          </div>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs sm:text-sm">
-            <thead class="bg-lavender/30 text-charcoal font-extrabold">
-              <tr>
-                <th class="px-5 py-3">Receipt</th>
-                <th class="px-5 py-3">Donor</th>
-                <th class="px-5 py-3">Category</th>
-                <th class="px-5 py-3">Method</th>
-                <th class="px-5 py-3">Amount</th>
-                <th class="px-5 py-3">Ref / TrxID</th>
-                <th class="px-5 py-3">Date</th>
-              </tr>
-            </thead>
-            <tbody id="adminDonationsBody" class="divide-y divide-borderSoft">
-              <tr><td colspan="7" class="px-5 py-8 text-center text-slateMuted">No donations recorded yet. Submit a test donation to see it live here.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Volunteers & Newsletter Grid -->
-      <div class="grid lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-7 bg-white rounded-3xl border border-borderSoft shadow-sm overflow-hidden">
-          <div class="p-5 border-b border-borderSoft">
-            <h2 class="font-display text-lg font-extrabold text-charcoal">Volunteer Applications</h2>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-lavender/30 text-charcoal font-extrabold">
-                <tr>
-                  <th class="px-4 py-3">Name</th>
-                  <th class="px-4 py-3">Interest</th>
-                  <th class="px-4 py-3">Status</th>
-                </tr>
-              </thead>
-              <tbody id="adminVolunteersBody" class="divide-y divide-borderSoft">
-                <tr><td colspan="3" class="px-4 py-6 text-center text-slateMuted">No volunteer applications yet.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="lg:col-span-5 bg-white rounded-3xl border border-borderSoft shadow-sm overflow-hidden">
-          <div class="p-5 border-b border-borderSoft">
-            <h2 class="font-display text-lg font-extrabold text-charcoal">Newsletter Subscribers</h2>
-          </div>
-          <ul id="adminSubscribersList" class="divide-y divide-borderSoft text-xs p-2">
-            <li class="px-4 py-6 text-center text-slateMuted">No subscribers yet.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =====================================================
        7. PRE-FOOTER #4A55D6 BANNER +
           OVERLAPPING WHITE "STAY IN TOUCH" FOOTER CARD
        ===================================================== -->
-  <section class="bg-indigoMain text-white pt-16 sm:pt-20 pb-0 overflow-hidden relative">
-    <div class="absolute inset-0 islamic-pattern-light opacity-70 pointer-events-none"></div>
+  <section class="bg-indigoMain islamic-pattern-light text-white pt-16 sm:pt-20 pb-0 overflow-hidden relative">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
       <div class="grid md:grid-cols-12 gap-8 items-center pb-16">
         <div class="md:col-span-7 space-y-5">
@@ -931,7 +768,7 @@
           </button>
         </div>
 
-        <!-- Soft Salmon #FF9E80 Striped Islamic Arch / Speech-Bubble Graphic -->
+        <!-- Soft Salmon #FF9E80 Striped Islamic Arch Graphic -->
         <div class="md:col-span-5 flex justify-center md:justify-end">
           <div class="relative w-64 sm:w-72 h-60 sm:h-64 striped-salmon islamic-arch shadow-xl p-6 flex flex-col justify-between text-charcoal float-slow">
             <div class="bg-white/95 rounded-2xl px-4 py-3 shadow-sm text-center mt-4">
@@ -951,7 +788,6 @@
 
         <footer class="relative z-10 bg-white text-charcoal rounded-t-[36px] px-6 sm:px-10 lg:px-12 pt-12 pb-10 shadow-2xl">
           <div class="grid md:grid-cols-12 gap-10 pb-8 border-b border-borderSoft">
-            <!-- Left: Links + Social Media -->
             <div class="md:col-span-5 space-y-6">
               <div class="grid grid-cols-2 gap-6 text-sm font-bold text-charcoal">
                 <ul class="space-y-3">
@@ -968,30 +804,18 @@
                 </ul>
               </div>
 
-              <!-- Social Media Icon Buttons -->
               <div>
                 <p class="text-[11px] font-extrabold uppercase tracking-wider text-slateMuted mb-3" data-i18n="ft_follow">Follow Wasat Foundation</p>
                 <div class="flex flex-wrap items-center gap-2.5">
-                  <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook" class="w-10 h-10 rounded-full bg-lavender/40 text-indigoMain hover:bg-coral hover:text-white flex items-center justify-center transition-all hover:-translate-y-0.5">
-                    <i data-lucide="facebook" class="w-4 h-4"></i>
-                  </a>
-                  <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram" class="w-10 h-10 rounded-full bg-lavender/40 text-indigoMain hover:bg-coral hover:text-white flex items-center justify-center transition-all hover:-translate-y-0.5">
-                    <i data-lucide="instagram" class="w-4 h-4"></i>
-                  </a>
-                  <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube" class="w-10 h-10 rounded-full bg-lavender/40 text-indigoMain hover:bg-coral hover:text-white flex items-center justify-center transition-all hover:-translate-y-0.5">
-                    <i data-lucide="youtube" class="w-4 h-4"></i>
-                  </a>
-                  <a href="https://wa.me/8801700000000" target="_blank" rel="noopener" aria-label="WhatsApp" class="w-10 h-10 rounded-full bg-lavender/40 text-indigoMain hover:bg-coral hover:text-white flex items-center justify-center transition-all hover:-translate-y-0.5">
-                    <i data-lucide="message-circle" class="w-4 h-4"></i>
-                  </a>
-                  <a href="https://x.com" target="_blank" rel="noopener" aria-label="X Twitter" class="w-10 h-10 rounded-full bg-lavender/40 text-indigoMain hover:bg-coral hover:text-white flex items-center justify-center transition-all hover:-translate-y-0.5 font-display font-extrabold text-sm">
-                    𝕏
-                  </a>
+                  <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook" class="w-10 h-10 rounded-full bg-lavender/40 text-indigoMain hover:bg-coral hover:text-white flex items-center justify-center transition-all hover:-translate-y-0.5"><i data-lucide="facebook" class="w-4 h-4"></i></a>
+                  <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram" class="w-10 h-10 rounded-full bg-lavender/40 text-indigoMain hover:bg-coral hover:text-white flex items-center justify-center transition-all hover:-translate-y-0.5"><i data-lucide="instagram" class="w-4 h-4"></i></a>
+                  <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube" class="w-10 h-10 rounded-full bg-lavender/40 text-indigoMain hover:bg-coral hover:text-white flex items-center justify-center transition-all hover:-translate-y-0.5"><i data-lucide="youtube" class="w-4 h-4"></i></a>
+                  <a href="https://wa.me/8801700000000" target="_blank" rel="noopener" aria-label="WhatsApp" class="w-10 h-10 rounded-full bg-lavender/40 text-indigoMain hover:bg-coral hover:text-white flex items-center justify-center transition-all hover:-translate-y-0.5"><i data-lucide="message-circle" class="w-4 h-4"></i></a>
+                  <a href="https://x.com" target="_blank" rel="noopener" aria-label="X Twitter" class="w-10 h-10 rounded-full bg-lavender/40 text-indigoMain hover:bg-coral hover:text-white flex items-center justify-center transition-all hover:-translate-y-0.5 font-display font-extrabold text-sm">𝕏</a>
                 </div>
               </div>
             </div>
 
-            <!-- Right: Stay In Touch with Hand-Drawn #C9B6F2 Lavender Circle -->
             <div class="md:col-span-7">
               <h3 class="font-display text-3xl font-extrabold text-charcoal mb-2">
                 Stay
@@ -1022,6 +846,17 @@
               <button onclick="setLanguage('bn')" class="px-3 py-1 rounded-full bg-lavender/40 text-charcoal font-bangla hover:bg-indigoMain hover:text-white transition-colors">বাংলা</button>
             </div>
           </div>
+
+          <!-- Legal / Compliance Policy Links -->
+          <div class="pt-4 mt-4 border-t border-borderSoft/70 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slateMuted">
+            <button type="button" onclick="openPolicyModal('privacy')" class="hover:text-indigoMain underline-offset-4 hover:underline">Privacy Policy</button>
+            <button type="button" onclick="openPolicyModal('accessibility')" class="hover:text-indigoMain underline-offset-4 hover:underline">Accessibility</button>
+            <button type="button" onclick="openPolicyModal('terms')" class="hover:text-indigoMain underline-offset-4 hover:underline">Terms and Conditions</button>
+            <button type="button" onclick="openPolicyModal('safeguarding')" class="hover:text-indigoMain underline-offset-4 hover:underline">Compliance &amp; Safeguarding for Children</button>
+            <button type="button" onclick="openPolicyModal('cookies')" class="hover:text-indigoMain underline-offset-4 hover:underline">Cookie Choices</button>
+            <button type="button" onclick="openPolicyModal('donations')" class="hover:text-indigoMain underline-offset-4 hover:underline">Donation &amp; Zakat Policy</button>
+            <button type="button" onclick="openPolicyModal('media')" class="hover:text-indigoMain underline-offset-4 hover:underline">Media &amp; Consent</button>
+          </div>
         </footer>
       </div>
     </div>
@@ -1031,6 +866,22 @@
   <div class="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-white/95 backdrop-blur-md border-t border-borderSoft px-4 py-3 flex items-center justify-between shadow-lg">
     <span class="font-display font-extrabold text-sm text-indigoMain">Wasat Foundation</span>
     <button onclick="openDonationModal()" class="px-5 py-2 rounded-full bg-coral text-white text-xs font-extrabold" data-i18n="nav_donate">Donate Now</button>
+  </div>
+
+  <!-- =====================================================
+       POLICY / COMPLIANCE MODAL
+       ===================================================== -->
+  <div id="policyModal" class="hidden fixed inset-0 z-[180] bg-charcoal/65 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="policyModalTitle">
+    <div class="bg-white rounded-[32px] max-w-2xl w-full max-h-[82vh] flex flex-col shadow-2xl border border-borderSoft overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-borderSoft">
+        <h2 id="policyModalTitle" class="font-display font-extrabold text-lg text-charcoal">Policy</h2>
+        <button type="button" onclick="closePolicyModal()" class="px-3 py-1 rounded-full text-sm font-bold text-slateMuted hover:bg-lavender/30" aria-label="Close policy modal">✕</button>
+      </div>
+      <div id="policyModalBody" class="p-6 overflow-y-auto text-sm text-charcoal space-y-3 leading-relaxed"></div>
+      <div class="px-6 py-4 border-t border-borderSoft flex justify-end gap-3 bg-lavender/15">
+        <button type="button" onclick="closePolicyModal()" class="px-5 py-2 rounded-full bg-indigoMain text-white text-xs font-extrabold">Close</button>
+      </div>
+    </div>
   </div>
 
   <!-- =====================================================
@@ -1046,7 +897,6 @@
       <h3 class="font-display text-2xl font-extrabold text-charcoal">Complete Your Donation</h3>
       <p id="modalPledgeSummary" class="text-xs font-extrabold text-indigoMain bg-lavender/25 px-3.5 py-2 rounded-xl mt-3 border border-indigoMain/20">$50 Once &bull; Sadaqah</p>
 
-      <!-- Payment Method Selector -->
       <div class="mt-5">
         <label class="block text-xs font-extrabold text-charcoal mb-2">Select Payment Method</label>
         <div class="grid grid-cols-4 gap-2">
@@ -1063,7 +913,6 @@
           <input name="donorEmail" type="email" required placeholder="Email Address *" class="w-full px-4 py-2.5 rounded-xl border border-borderSoft text-sm focus:outline-none focus:border-indigoMain" />
         </div>
 
-        <!-- Mobile Banking Fields (bKash / Nagad) -->
         <div id="mobilePayFields" class="space-y-3 bg-lavender/20 p-4 rounded-2xl border border-lavender/60">
           <p id="mobilePayInstruction" class="text-[11px] font-semibold text-charcoal">
             Send Money to Wasat Foundation bKash Merchant: <b class="text-coral">+880 1700-000000</b> (Pre-launch demo number).
@@ -1074,7 +923,6 @@
           </div>
         </div>
 
-        <!-- Card Payment Fields (Visa / Mastercard) -->
         <div id="cardPayFields" class="hidden space-y-3 bg-indigoMain/5 p-4 rounded-2xl border border-indigoMain/20">
           <p class="text-[11px] font-semibold text-indigoMain">
             Sandbox demo UI — never enter a real card number. Live gateway launches January 2028.
@@ -1162,7 +1010,7 @@
         window.__state.volunteers = volSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         const subSnap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'subscribers'));
         window.__state.subscribers = subSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        window.renderAdminTables();
+        window.updateLedgerTotals();
       } catch (e) {
         console.warn('Cloud load skipped:', e.message);
       }
@@ -1202,7 +1050,7 @@
     const I18N = {
       en: {
         nav_home: 'Home', nav_about: 'About Us', nav_model: 'Our Model', nav_programs: 'Programs',
-        nav_journey: 'Journey', nav_involved: 'Get Involved', nav_admin: 'Admin', nav_donate: 'Donate Now',
+        nav_journey: 'Journey', nav_involved: 'Get Involved', nav_donate: 'Donate Now',
         hero_badge: 'Phase 1 Pre-Launch • Feni, Bangladesh',
         hero_h1: 'Building Balanced Futures. Empowering Young Lives.',
         hero_sub: 'Rooted in Ummatan Wasatan, Wasat Foundation is launching a residential educational orphanage in Feni, Bangladesh—setup in December 2027, official launch January 2028.',
@@ -1230,7 +1078,7 @@
       },
       bn: {
         nav_home: 'হোম', nav_about: 'আমাদের সম্পর্কে', nav_model: 'আমাদের মডেল', nav_programs: 'কর্মসূচি',
-        nav_journey: 'যাত্রা', nav_involved: 'যুক্ত হোন', nav_admin: 'অ্যাডমিন', nav_donate: 'দান করুন',
+        nav_journey: 'যাত্রা', nav_involved: 'যুক্ত হোন', nav_donate: 'দান করুন',
         hero_badge: 'ফেজ ১ প্রাক-উদ্বোধন • ফেনী, বাংলাদেশ',
         hero_h1: 'ভারসাম্যপূর্ণ ভবিষ্যৎ গড়ি। তরুণ জীবন আলোকিত করি।',
         hero_sub: 'উম্মাতান ওয়াসাতান আদর্শে ফেনী, বাংলাদেশে আনুষ্ঠানিক শিক্ষা, ইসলামি তারবিয়াহ ও আইসিটি দক্ষতার সমন্বিত আবাসিক এতিমখানা—প্রস্তুতি ডিসেম্বর ২০২৭, উদ্বোধন জানুয়ারি ২০২৮।',
@@ -1257,6 +1105,127 @@
         ft_btn: 'সাবস্ক্রাইব'
       }
     };
+
+    const POLICY_COOKIE_KEY = 'wasat_cookie_preferences_v1';
+
+    function getCookiePreferences() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(POLICY_COOKIE_KEY));
+        return {
+          necessary: true,
+          functional: Boolean(saved && saved.functional),
+          analytics: Boolean(saved && saved.analytics)
+        };
+      } catch {
+        return { necessary: true, functional: true, analytics: false };
+      }
+    }
+
+    function saveCookiePreferences(functional, analytics) {
+      const prefs = {
+        necessary: true,
+        functional: Boolean(functional),
+        analytics: Boolean(analytics),
+        updatedAt: new Date().toISOString()
+      };
+      localStorage.setItem(POLICY_COOKIE_KEY, JSON.stringify(prefs));
+      closePolicyModal();
+      showToast('Cookie preferences saved.');
+    }
+
+    const POLICIES = {
+      privacy: {
+        title: 'Privacy Policy',
+        html: `
+          <p><strong>Effective Date:</strong> December 2026</p>
+          <p>Wasat Foundation collects only the information you voluntarily submit—such as name, email, pledge details, or volunteer applications—to respond to inquiries, process pledges, and share program updates.</p>
+          <p>We do not sell personal data. Infrastructure and storage may rely on providers such as Supabase and Cloudflare under contractual safeguards.</p>
+          <p>To request access, correction, or deletion of your submission, contact our team via the Get Involved page.</p>
+        `
+      },
+      accessibility: {
+        title: 'Accessibility Statement',
+        html: `
+          <p>Wasat Foundation aims to keep <code>wasatfoundationbd.org</code> usable across screen sizes, keyboards, and assistive technologies, supporting both English and Bangla.</p>
+          <p>If you encounter contrast, focus, or navigation issues, share the section and device details via Get Involved so we can fix them.</p>
+        `
+      },
+      terms: {
+        title: 'Terms and Conditions',
+        html: `
+          <p>By using <code>wasatfoundationbd.org</code>, you agree to use the site lawfully and not disrupt its availability, security, or content integrity.</p>
+          <p>Program timelines (including the Feni residential setup and January 2028 launch targets) are informational and subject to operational updates.</p>
+        `
+      },
+      safeguarding: {
+        title: 'Compliance & Safeguarding for Children',
+        html: `
+          <p>Child protection is foundational to our residential education mission. We prohibit exploitation, abuse, neglect, or unauthorized contact involving minors.</p>
+          <p>Volunteers, staff, and visitors are subject to vetting, supervision, and reporting obligations. We avoid publishing exact residential addresses, schedules, or identifying details of children online.</p>
+        `
+      },
+      cookies: {
+        title: 'Cookie Choices',
+        html: `
+          <p>Manage how browser storage and cookies are used on this site. Strictly necessary storage stays enabled so core navigation and language settings work.</p>
+          <label class="flex items-center gap-2 pt-2">
+            <input type="checkbox" checked disabled />
+            <span><strong>Strictly Necessary</strong> (language &amp; basic session state)</span>
+          </label>
+          <label class="flex items-center gap-2">
+            <input id="prefFunctional" type="checkbox" />
+            <span><strong>Functional</strong> (remembering UI preferences)</span>
+          </label>
+          <label class="flex items-center gap-2">
+            <input id="prefAnalytics" type="checkbox" />
+            <span><strong>Analytics</strong> (aggregated traffic measurement)</span>
+          </label>
+          <div class="flex flex-wrap gap-2 pt-4">
+            <button type="button" onclick="saveCookiePreferences(false, false)" class="px-4 py-2 rounded-full border border-borderSoft text-xs font-bold">Reject Optional</button>
+            <button type="button" onclick="saveCookiePreferences(document.getElementById('prefFunctional').checked, document.getElementById('prefAnalytics').checked)" class="px-4 py-2 rounded-full bg-coral text-white text-xs font-extrabold">Save Choices</button>
+            <button type="button" onclick="saveCookiePreferences(true, true)" class="px-4 py-2 rounded-full bg-indigoMain text-white text-xs font-extrabold">Accept All</button>
+          </div>
+        `
+      },
+      donations: {
+        title: 'Donation, Refund & Zakat Policy',
+        html: `
+          <p>Pledge records shown before payment gateway activation are pre-launch indicators. Once live payment rails are active, designated funds (such as Zakat vs. Sadaqah/General) are tracked separately according to their stated purpose.</p>
+          <p>If a duplicate or erroneous transaction occurs, contact us promptly with the transaction reference so we can review refund or reallocation options.</p>
+        `
+      },
+      media: {
+        title: 'Photo, Video & Media Consent Policy',
+        html: `
+          <p>Images of facilities, classrooms, and activities are published with dignity and safety in mind. Identifiable media of minors requires appropriate guardian/institutional authorization.</p>
+        `
+      }
+    };
+
+    function openPolicyModal(key) {
+      const policy = POLICIES[key];
+      if (!policy) return;
+      document.getElementById('policyModalTitle').textContent = policy.title;
+      document.getElementById('policyModalBody').innerHTML = policy.html;
+
+      if (key === 'cookies') {
+        const prefs = getCookiePreferences();
+        const funcEl = document.getElementById('prefFunctional');
+        const anaEl = document.getElementById('prefAnalytics');
+        if (funcEl) funcEl.checked = prefs.functional;
+        if (anaEl) anaEl.checked = prefs.analytics;
+      }
+
+      const modal = document.getElementById('policyModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePolicyModal() {
+      const modal = document.getElementById('policyModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
 
     function sym() { return state.currency === 'USD' ? '$' : '৳'; }
 
@@ -1372,7 +1341,6 @@
       document.getElementById('mobileMenu').classList.add('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       setTimeout(() => { observeReveals(); lucide.createIcons(); }, 40);
-      if (view === 'admin') renderAdminTables();
     }
 
     function scrollToSection(id) {
@@ -1398,7 +1366,6 @@
       setTimeout(() => d.remove(), 4000);
     }
 
-    // Donation Submit -> Save -> Receipt
     document.getElementById('donationForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = new FormData(e.target);
@@ -1422,9 +1389,8 @@
 
       e.target.reset();
       closeDonationModal();
-      renderAdminTables();
+      updateLedgerTotals();
 
-      // Populate Receipt
       document.getElementById('rcptId').textContent = record.receiptId;
       document.getElementById('rcptDate').textContent = record.date;
       document.getElementById('rcptName').textContent = record.name;
@@ -1438,7 +1404,6 @@
       showToast('Donation recorded & digital receipt generated!');
     });
 
-    // Volunteer Submit
     document.getElementById('volunteerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = new FormData(e.target);
@@ -1453,11 +1418,9 @@
       state.volunteers.unshift(record);
       if (window.saveToCloud) await window.saveToCloud('volunteers', record);
       e.target.reset();
-      renderAdminTables();
       showToast('Volunteer application submitted!');
     });
 
-    // Newsletter Submit
     document.getElementById('newsletterForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = new FormData(e.target);
@@ -1465,81 +1428,23 @@
       state.subscribers.unshift(record);
       if (window.saveToCloud) await window.saveToCloud('subscribers', record);
       e.target.reset();
-      renderAdminTables();
       showToast('Subscribed to milestone updates!');
     });
 
-    function toggleVolStatus(idx) {
-      const order = ['Pending', 'Contacted', 'Approved'];
-      const cur = state.volunteers[idx].status;
-      state.volunteers[idx].status = order[(order.indexOf(cur) + 1) % order.length];
-      renderAdminTables();
-    }
-
-    function renderAdminTables() {
-      let totalUsd = 0, totalBdt = 0, sadaqahUsd = 0, zakatUsd = 0;
+    function updateLedgerTotals() {
+      let totalUsd = 0, sadaqahUsd = 0, zakatUsd = 0;
       state.donations.forEach(d => {
         const usdEq = d.currency === 'USD' ? d.amount : Math.round(d.amount / 120);
         totalUsd += usdEq;
-        if (d.currency === 'BDT') totalBdt += d.amount;
         if (d.category === 'Zakat') zakatUsd += usdEq;
         else sadaqahUsd += usdEq;
       });
-
-      document.getElementById('adminTotalUsd').textContent = `$${totalUsd.toLocaleString()}`;
-      document.getElementById('adminTotalBdt').textContent = `৳${totalBdt.toLocaleString()} direct BDT`;
-      document.getElementById('adminDonationCount').textContent = state.donations.length;
-      document.getElementById('adminVolunteerCount').textContent = state.volunteers.length;
-      document.getElementById('adminSubCount').textContent = state.subscribers.length;
       document.getElementById('liveRaisedLabel').textContent = `Raised: $${totalUsd.toLocaleString()} (Pre-Launch)`;
       document.getElementById('ledgerSadaqahTotal').textContent = `$${sadaqahUsd.toLocaleString()} logged`;
       document.getElementById('ledgerZakatTotal').textContent = `$${zakatUsd.toLocaleString()} logged`;
       document.getElementById('heroProgressBar').style.width = `${Math.min(100, Math.max(4, (totalUsd / 15000) * 100))}%`;
-
-      const fCat = document.getElementById('filterCategory').value;
-      const fMet = document.getElementById('filterMethod').value;
-      const filtered = state.donations.filter(d => (fCat === 'ALL' || d.category === fCat) && (fMet === 'ALL' || d.method === fMet));
-
-      document.getElementById('adminDonationsBody').innerHTML = filtered.length
-        ? filtered.map(d => `
-          <tr>
-            <td class="px-5 py-3 font-extrabold text-indigoMain">${d.receiptId}</td>
-            <td class="px-5 py-3"><b>${d.name}</b><br><span class="text-[11px] text-slateMuted">${d.email}</span></td>
-            <td class="px-5 py-3"><span class="px-2.5 py-0.5 rounded-full bg-lavender/40 text-charcoal text-[11px] font-bold">${d.category}</span></td>
-            <td class="px-5 py-3 font-bold">${d.method}</td>
-            <td class="px-5 py-3 font-extrabold text-coral">${d.currency === 'USD' ? '$' : '৳'}${d.amount.toLocaleString()}</td>
-            <td class="px-5 py-3 text-xs text-slateMuted">${d.ref}</td>
-            <td class="px-5 py-3 text-xs text-slateMuted">${d.date}</td>
-          </tr>`).join('')
-        : '<tr><td colspan="7" class="px-5 py-8 text-center text-slateMuted">No matching donations found.</td></tr>';
-
-      document.getElementById('adminVolunteersBody').innerHTML = state.volunteers.length
-        ? state.volunteers.map((v, i) => `
-          <tr>
-            <td class="px-4 py-3"><b>${v.name}</b><br><span class="text-[11px] text-slateMuted">${v.email}</span></td>
-            <td class="px-4 py-3">${v.interest}</td>
-            <td class="px-4 py-3">
-              <button onclick="toggleVolStatus(${i})" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${v.status === 'Approved' ? 'bg-indigoMain text-white' : v.status === 'Contacted' ? 'bg-salmon/40 text-charcoal' : 'bg-lavender/45 text-charcoal'}">${v.status}</button>
-            </td>
-          </tr>`).join('')
-        : '<tr><td colspan="3" class="px-4 py-6 text-center text-slateMuted">No volunteer applications yet.</td></tr>';
-
-      document.getElementById('adminSubscribersList').innerHTML = state.subscribers.length
-        ? state.subscribers.map(s => `<li class="px-4 py-2.5 flex justify-between"><b>${s.name}</b><span class="text-slateMuted">${s.email}</span></li>`).join('')
-        : '<li class="px-4 py-6 text-center text-slateMuted">No subscribers yet.</li>';
     }
-
-    function exportDonationsCSV() {
-      if (!state.donations.length) { showToast('No donations to export yet.'); return; }
-      const headers = ['ReceiptID', 'Date', 'Name', 'Email', 'Category', 'Frequency', 'Currency', 'Amount', 'Method', 'Reference'];
-      const rows = state.donations.map(d => [d.receiptId, d.date, d.name, d.email, d.category, d.frequency, d.currency, d.amount, d.method, d.ref].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
-      const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = 'wasat-foundation-donations.csv'; a.click();
-      URL.revokeObjectURL(url);
-      showToast('CSV exported successfully!');
-    }
+    window.updateLedgerTotals = updateLedgerTotals;
 
     let revealObs;
     function observeReveals() {
@@ -1557,9 +1462,9 @@
       document.querySelectorAll('.view-section.active .reveal').forEach(el => revealObs.observe(el));
     }
 
-    // Initialize
     renderPresetAmounts();
     updateBoxLabels();
+    updateLedgerTotals();
     observeReveals();
     lucide.createIcons();
   </script>
