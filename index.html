@@ -6,7 +6,7 @@
   <title>Wasat Foundation | ওয়াসাত ফাউন্ডেশন — Balanced Futures</title>
   <meta name="description" content="Wasat Foundation is a hybrid educational residential orphanage and community development initiative in Feni, Bangladesh rooted in Ummatan Wasatan." />
 
-  <!-- Google Fonts: Plus Jakarta Sans, Inter, Hind Siliguri (Bangla), Amiri & Scheherazade New (Arabic Calligraphy) -->
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&family=Scheherazade+New:wght@600;700&display=swap" rel="stylesheet" />
@@ -39,8 +39,9 @@
     };
   </script>
 
-  <!-- Lucide Icons -->
+  <!-- Lucide Icons + Supabase JS -->
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     :root {
@@ -70,7 +71,7 @@
       letter-spacing: -0.01em;
     }
 
-    /* Shared seamless strapwork layer (same pattern everywhere) */
+    /* Shared seamless strapwork layer */
     .islamic-pattern-light,
     .islamic-pattern-indigo {
       position: relative;
@@ -90,63 +91,43 @@
       z-index: 0;
     }
 
-    /* Much softer opacity on #4A55D6 so headlines & subtitles stay sharp */
-    .islamic-pattern-light::before {
-      opacity: 0.08;
-    }
+    .islamic-pattern-light::before { opacity: 0.08; }
+    .islamic-pattern-indigo::before { opacity: 0.05; mix-blend-mode: multiply; }
 
-    /* Subtle indigo-tinted match on light/lavender sections */
-    .islamic-pattern-indigo::before {
-      opacity: 0.05;
-      mix-blend-mode: multiply;
-    }
-
-    /* Keep direct content above the pattern */
     .islamic-pattern-light > *,
     .islamic-pattern-indigo > * {
       position: relative;
       z-index: 1;
     }
 
-    /* Arch framing for the 3 room photos AND the bottom pre-footer card */
     .islamic-arch {
       border-radius: 9999px 9999px 24px 24px;
       overflow: hidden;
     }
 
-    /* SPA View Switching */
     .view-section {
       display: none;
       animation: pageFade 0.35s ease-out both;
     }
-    .view-section.active {
-      display: block;
-    }
+    .view-section.active { display: block; }
 
     @keyframes pageFade {
       from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Gentle Float Animation */
     @keyframes gentleFloat {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-8px); }
     }
-    .float-slow {
-      animation: gentleFloat 6s ease-in-out infinite;
-    }
+    .float-slow { animation: gentleFloat 6s ease-in-out infinite; }
 
-    /* Scroll Reveal Animations */
     .reveal {
       opacity: 0;
       transform: translateY(22px);
       transition: opacity 0.65s ease, transform 0.65s ease;
     }
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
 
     .card-hover {
       transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
@@ -168,7 +149,6 @@
       );
     }
 
-    /* Smooth shimmer progress bar */
     @keyframes progressShimmer {
       from { background-position: 200% 0; }
       to { background-position: -200% 0; }
@@ -179,7 +159,6 @@
       animation: progressShimmer 4s linear infinite;
     }
 
-    /* Print styling for Digital Donation Receipt */
     @media print {
       body * { visibility: hidden; }
       #receiptPrintArea, #receiptPrintArea * { visibility: visible; }
@@ -193,15 +172,6 @@
       }
       .no-print { display: none !important; }
     }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-      }
-      .reveal { opacity: 1; transform: none; }
-    }
   </style>
 </head>
 <body class="bg-white text-charcoal overflow-x-hidden pb-20 lg:pb-0">
@@ -209,12 +179,9 @@
   <!-- Toast Notifications -->
   <div id="toastContainer" class="fixed top-28 right-4 z-[200] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none" aria-live="polite"></div>
 
-  <!-- =====================================================
-       1. FLOATING WHITE PILL NAVIGATION BAR OVER #4A55D6
-       ===================================================== -->
+  <!-- 1. FLOATING WHITE PILL NAVIGATION BAR -->
   <div class="bg-indigoMain islamic-pattern-light overflow-hidden pt-4 pb-2 px-3 sm:px-6 lg:px-8 sticky top-0 z-50">
     <header class="relative z-10 max-w-7xl mx-auto bg-white rounded-full shadow-lg px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-3">
-      <!-- Brand Logo (Custom Arabic وسط SVG in Indigo #4A55D6 & Coral #FF5E2B) -->
       <button onclick="navigate('home')" class="flex items-center gap-2.5 text-left focus:outline-none group shrink-0">
         <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-lavender/45 flex items-center justify-center border border-indigoMain/15 transition-transform group-hover:scale-105">
           <svg viewBox="0 0 64 48" class="w-8 h-6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Wasat Arabic Logo">
@@ -234,11 +201,12 @@
         <button onclick="navigate('about')" class="nav-btn hover:text-coral transition-colors" data-nav="about" data-i18n="nav_about">About Us</button>
         <button onclick="navigate('model')" class="nav-btn hover:text-coral transition-colors" data-nav="model" data-i18n="nav_model">Our Model</button>
         <button onclick="navigate('programs')" class="nav-btn hover:text-coral transition-colors" data-nav="programs" data-i18n="nav_programs">Programs</button>
+        <button onclick="navigate('updates')" class="nav-btn hover:text-coral transition-colors" data-nav="updates" data-i18n="nav_updates">Updates</button>
         <button onclick="navigate('journey')" class="nav-btn hover:text-coral transition-colors" data-nav="journey" data-i18n="nav_journey">Journey</button>
         <button onclick="navigate('involved')" class="nav-btn hover:text-coral transition-colors" data-nav="involved" data-i18n="nav_involved">Get Involved</button>
       </nav>
 
-      <!-- Right Controls: Language Toggle + Coral Donate CTA -->
+      <!-- Right Controls -->
       <div class="flex items-center gap-2 shrink-0">
         <div class="inline-flex items-center rounded-full bg-lavender/40 p-0.5 text-[11px] font-bold">
           <button id="btnLangEn" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-full bg-indigoMain text-white transition-all">EN</button>
@@ -260,6 +228,7 @@
         <button onclick="navigate('about')" class="text-left px-4 py-2.5 rounded-2xl hover:bg-lavender/30" data-i18n="nav_about">About Us</button>
         <button onclick="navigate('model')" class="text-left px-4 py-2.5 rounded-2xl hover:bg-lavender/30" data-i18n="nav_model">Our Model</button>
         <button onclick="navigate('programs')" class="text-left px-4 py-2.5 rounded-2xl hover:bg-lavender/30" data-i18n="nav_programs">Programs</button>
+        <button onclick="navigate('updates')" class="text-left px-4 py-2.5 rounded-2xl hover:bg-lavender/30" data-i18n="nav_updates">Updates</button>
         <button onclick="navigate('journey')" class="text-left px-4 py-2.5 rounded-2xl hover:bg-lavender/30" data-i18n="nav_journey">Journey</button>
         <button onclick="navigate('involved')" class="text-left px-4 py-2.5 rounded-2xl hover:bg-lavender/30" data-i18n="nav_involved">Get Involved</button>
       </div>
@@ -270,57 +239,37 @@
        VIEW 1: HOME
        ===================================================== -->
   <section id="view-home" class="view-section active">
-
-    <!-- 2. HERO SECTION WITH ISLAMIC GEOMETRIC PATTERN & DONATION BOX -->
+    <!-- Hero -->
     <div class="bg-indigoMain islamic-pattern-light text-white pt-10 sm:pt-14 pb-16 sm:pb-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-      <div class="hidden lg:block absolute -bottom-28 -left-24 w-80 h-80 rounded-full bg-lavender/20 pointer-events-none"></div>
-      <div class="hidden lg:block absolute top-10 right-1/3 w-48 h-48 rounded-full border border-white/15 pointer-events-none"></div>
-
       <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-10 lg:gap-12 items-center relative z-10">
-        <!-- Left Copy -->
         <div class="lg:col-span-7 space-y-6">
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs font-extrabold uppercase tracking-wider">
             <span class="w-2 h-2 rounded-full bg-salmon animate-pulse"></span>
             <span data-i18n="hero_badge">Phase 1 Pre-Launch &bull; Feni, Bangladesh</span>
           </div>
-
-          <p class="font-arabic text-3xl sm:text-4xl text-lavender font-bold tracking-wide leading-relaxed">
-            أُمَّةً وَسَطًا
-          </p>
-
+          <p class="font-arabic text-3xl sm:text-4xl text-lavender font-bold tracking-wide leading-relaxed">أُمَّةً وَسَطًا</p>
           <h1 class="font-display text-4xl sm:text-5xl lg:text-[56px] font-extrabold uppercase leading-[0.98] tracking-tight" data-i18n="hero_h1">
             Building Balanced Futures. Empowering Young Lives.
           </h1>
-
           <p class="text-base sm:text-lg text-white/90 font-medium leading-relaxed max-w-xl" data-i18n="hero_sub">
             Rooted in Ummatan Wasatan, Wasat Foundation is launching a residential educational orphanage in Feni, Bangladesh—setup in December 2027, official launch January 2028.
           </p>
-
           <div class="flex flex-wrap items-center gap-3 pt-1">
             <button onclick="openDonationModal()" class="px-7 py-3.5 rounded-full bg-coral hover:bg-coralDark text-white font-extrabold text-sm sm:text-base transition-all shadow-lg hover:-translate-y-0.5 inline-flex items-center gap-2">
               <span data-i18n="nav_donate">Donate Now</span>
               <i data-lucide="heart" class="w-4 h-4 fill-current"></i>
             </button>
-            <button onclick="navigate('model')" class="px-7 py-3.5 rounded-full border-2 border-white text-white hover:bg-white hover:text-indigoMain font-extrabold text-sm sm:text-base transition-colors" data-i18n="hero_btn2">
-              Explore Our Model
+            <button onclick="navigate('updates')" class="px-7 py-3.5 rounded-full border-2 border-white text-white hover:bg-white hover:text-indigoMain font-extrabold text-sm sm:text-base transition-colors">
+              <span data-i18n="hero_cta_updates">Latest Updates</span>
             </button>
           </div>
-
-          <!-- Hero Stock Photo Strip -->
-          <div class="pt-4 flex items-center gap-4">
-            <div class="flex -space-x-3">
-              <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=120&q=80" onerror="this.src='https://placehold.co/120x120/C9B6F2/1F1F24?text=Edu'" alt="Children learning" class="w-11 h-11 rounded-full object-cover border-2 border-white shadow-sm" />
-              <img src="https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=120&q=80" onerror="this.src='https://placehold.co/120x120/FF9E80/1F1F24?text=Care'" alt="Students studying" class="w-11 h-11 rounded-full object-cover border-2 border-white shadow-sm" />
-              <img src="https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=120&q=80" onerror="this.src='https://placehold.co/120x120/4A55D6/FFFFFF?text=ICT'" alt="Digital skills" class="w-11 h-11 rounded-full object-cover border-2 border-white shadow-sm" />
-            </div>
-            <div class="text-xs sm:text-sm font-medium text-white/90">
-              <span class="font-extrabold text-white block">Phase 1 Goal: 5 Residential + 10–15 Scholarship Youth</span>
-              <span class="text-white/75" data-i18n="hero_trust">bKash &bull; Nagad &bull; Visa &bull; Mastercard Ready</span>
-            </div>
+          <div class="flex flex-wrap gap-6 pt-2 text-xs text-white/80 font-semibold">
+            <span class="inline-flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4 text-salmon"></i> <span data-i18n="hero_trust_1">100% Zakat Segregation</span></span>
+            <span class="inline-flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-salmon"></i> <span data-i18n="hero_trust_2">Feni Pilot Launch: Jan 2028</span></span>
           </div>
         </div>
 
-        <!-- Right: Floating Crisp White Pre-Launch Donation Box -->
+        <!-- Donation Box -->
         <div class="lg:col-span-5">
           <div class="float-slow bg-white text-charcoal rounded-[32px] p-6 sm:p-7 shadow-2xl border border-borderSoft">
             <div class="flex items-center justify-between gap-2 mb-4">
@@ -330,25 +279,23 @@
                 <button type="button" id="currBdtBtn" onclick="setCurrency('BDT')" class="px-2.5 py-1 rounded-full text-charcoal transition-all">BDT ৳</button>
               </div>
             </div>
-
             <div class="grid grid-cols-4 gap-1 bg-borderSoft/50 p-1 rounded-2xl mb-4 text-[11px] font-extrabold">
               <button type="button" onclick="setCategory('Sadaqah')" data-cat="Sadaqah" class="cat-btn py-2 rounded-xl bg-coral text-white transition-all">Sadaqah</button>
               <button type="button" onclick="setCategory('Zakat')" data-cat="Zakat" class="cat-btn py-2 rounded-xl text-charcoal hover:bg-white transition-all">Zakat</button>
               <button type="button" onclick="setCategory('Education')" data-cat="Education" class="cat-btn py-2 rounded-xl text-charcoal hover:bg-white transition-all">Education</button>
               <button type="button" onclick="setCategory('General')" data-cat="General" class="cat-btn py-2 rounded-xl text-charcoal hover:bg-white transition-all">General</button>
             </div>
-
             <div class="grid grid-cols-2 gap-1 border border-borderSoft p-1 rounded-2xl mb-4 text-xs font-extrabold">
               <button type="button" onclick="setFreq('Once')" data-freq="Once" class="freq-btn py-2 rounded-xl bg-indigoMain text-white transition-all" data-i18n="box_once">Once</button>
               <button type="button" onclick="setFreq('Monthly')" data-freq="Monthly" class="freq-btn py-2 rounded-xl text-charcoal hover:bg-lavender/30 transition-all" data-i18n="box_monthly">Monthly</button>
             </div>
-
             <div id="presetAmountsGrid" class="grid grid-cols-4 gap-2 mb-3"></div>
-
             <div id="customAmountWrap" class="hidden mb-3">
               <input id="customAmountInput" type="number" min="1" placeholder="Enter custom amount" oninput="updateCustomAmount(this.value)" class="w-full px-4 py-2.5 rounded-xl border border-borderSoft text-sm font-bold focus:outline-none focus:border-indigoMain" />
             </div>
-
+            <p id="impactHint" class="text-[11px] font-semibold text-indigoMain bg-lavender/20 px-3 py-2 rounded-xl mb-3">
+              Supports meals, books, and study supplies for our Feni pilot children.
+            </p>
             <div class="mb-4">
               <div class="flex justify-between text-[11px] font-bold text-slateMuted mb-1.5">
                 <span id="liveRaisedLabel">Raised: $0 (Pre-Launch)</span>
@@ -358,14 +305,6 @@
                 <div id="heroProgressBar" class="h-full rounded-full progress-bar-animated transition-all duration-700" style="width: 4%"></div>
               </div>
             </div>
-
-            <div class="flex items-center justify-center gap-2 mb-4 text-[10px] font-extrabold text-slateMuted">
-              <span class="px-2 py-1 rounded-lg bg-salmon/20 text-charcoal border border-salmon/40">bKash</span>
-              <span class="px-2 py-1 rounded-lg bg-coral/10 text-coral border border-coral/30">Nagad</span>
-              <span class="px-2 py-1 rounded-lg bg-indigoMain/10 text-indigoMain border border-indigoMain/25">Visa</span>
-              <span class="px-2 py-1 rounded-lg bg-lavender/40 text-charcoal border border-lavender">Mastercard</span>
-            </div>
-
             <button onclick="openDonationModal()" class="w-full py-3.5 rounded-full bg-coral hover:bg-coralDark text-white font-extrabold text-sm transition-all shadow-md hover:-translate-y-0.5 flex items-center justify-center gap-2">
               <span id="boxCtaLabel">Donate $50 Sadaqah</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
@@ -375,160 +314,48 @@
       </div>
     </div>
 
-    <!-- 3. QURAN & HADITH ON CARING FOR ORPHANS -->
+    <!-- Quran & Hadith -->
     <div class="bg-white islamic-pattern-indigo py-16 sm:py-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden border-b border-borderSoft">
       <div class="max-w-7xl mx-auto relative z-10">
         <div class="text-center max-w-3xl mx-auto mb-12 reveal">
-          <p class="font-arabic text-3xl sm:text-5xl font-bold text-indigoMain mb-3 leading-relaxed" dir="rtl">
-            بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
-          </p>
-          <div class="flex items-center justify-center gap-3 mb-4">
-            <span class="h-px w-12 bg-lavender"></span>
-            <span class="inline-block px-3.5 py-1 rounded-full bg-lavender/45 text-indigoMain text-xs font-extrabold uppercase tracking-wider" data-i18n="qh_badge">
-              Sacred Inspiration
-            </span>
-            <span class="h-px w-12 bg-lavender"></span>
-          </div>
-          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-charcoal mb-3" data-i18n="qh_title">
-            Quran &amp; Hadith on Caring for Orphans
-          </h2>
-          <p class="text-sm sm:text-base text-slateMuted font-medium" data-i18n="qh_sub">
-            Our mission is anchored in divine guidance calling us to honor, protect, and uplift orphaned children.
-          </p>
+          <p class="font-arabic text-3xl sm:text-5xl font-bold text-indigoMain mb-3 leading-relaxed" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-charcoal mb-3" data-i18n="qh_title">Quran &amp; Hadith on Caring for Orphans</h2>
+          <p class="text-sm sm:text-base text-slateMuted font-medium" data-i18n="qh_sub">Our mission is anchored in divine guidance calling us to honor, protect, and uplift orphaned children.</p>
         </div>
-
         <div class="grid md:grid-cols-3 gap-6">
-          <div class="bg-white rounded-3xl p-7 border border-borderSoft shadow-sm card-hover flex flex-col justify-between reveal">
-            <div>
-              <div class="flex items-center justify-between mb-5">
-                <span class="px-3 py-1 rounded-full bg-indigoMain/10 text-indigoMain text-[11px] font-extrabold uppercase">Surah Ad-Duha &bull; 93:9</span>
-                <i data-lucide="book-open" class="w-5 h-5 text-coral"></i>
-              </div>
-              <p class="font-arabic text-3xl sm:text-[32px] font-bold text-indigoMain text-right leading-[1.9] mb-5" dir="rtl">
-                فَأَمَّا الْيَتِيمَ فَلَا تَقْهَرْ
-              </p>
-              <p class="text-sm font-semibold text-charcoal italic leading-relaxed mb-3">
-                “So as for the orphan, do not oppress him.”
-              </p>
-              <p class="font-bangla text-sm font-medium text-slateMuted leading-relaxed pt-3 border-t border-borderSoft">
-                “অতএব আপনি এতিমের প্রতি কঠোর হবেন না।”
-              </p>
-            </div>
+          <div class="bg-white rounded-3xl p-7 border border-borderSoft shadow-sm card-hover reveal">
+            <span class="px-3 py-1 rounded-full bg-indigoMain/10 text-indigoMain text-[11px] font-extrabold uppercase">Surah Ad-Duha &bull; 93:9</span>
+            <p class="font-arabic text-3xl font-bold text-indigoMain text-right leading-[1.9] my-5" dir="rtl">فَأَمَّا الْيَتِيمَ فَلَا تَقْهَرْ</p>
+            <p class="text-sm font-semibold text-charcoal italic mb-3">“So as for the orphan, do not oppress him.”</p>
+            <p class="font-bangla text-sm text-slateMuted pt-3 border-t border-borderSoft">“অতএব আপনি এতিমের প্রতি কঠোর হবেন না।”</p>
           </div>
-
-          <div class="bg-lavender/25 rounded-3xl p-7 border border-lavender shadow-sm card-hover flex flex-col justify-between reveal">
-            <div>
-              <div class="flex items-center justify-between mb-5">
-                <span class="px-3 py-1 rounded-full bg-white text-indigoMain text-[11px] font-extrabold uppercase">Surah Al-Baqarah &bull; 2:220</span>
-                <i data-lucide="sparkles" class="w-5 h-5 text-coral"></i>
-              </div>
-              <p class="font-arabic text-2xl sm:text-[28px] font-bold text-indigoMain text-right leading-[1.9] mb-5" dir="rtl">
-                وَيَسْأَلُونَكَ عَنِ الْيَتَامَىٰ ۖ قُلْ إِصْلَاحٌ لَّهُمْ خَيْرٌ
-              </p>
-              <p class="text-sm font-semibold text-charcoal italic leading-relaxed mb-3">
-                “And they ask you about orphans. Say, ‘Improvement for them is best.’”
-              </p>
-              <p class="font-bangla text-sm font-medium text-charcoal/80 leading-relaxed pt-3 border-t border-indigoMain/15">
-                “তারা আপনাকে এতিমদের সম্পর্কে জিজ্ঞাসা করে; বলুন, তাদের জন্য কল্যাণকর ব্যবস্থা করা উত্তম।”
-              </p>
-            </div>
+          <div class="bg-lavender/25 rounded-3xl p-7 border border-lavender shadow-sm card-hover reveal">
+            <span class="px-3 py-1 rounded-full bg-white text-indigoMain text-[11px] font-extrabold uppercase">Surah Al-Baqarah &bull; 2:220</span>
+            <p class="font-arabic text-2xl font-bold text-indigoMain text-right leading-[1.9] my-5" dir="rtl">وَيَسْأَلُونَكَ عَنِ الْيَتَامَىٰ ۖ قُلْ إِصْلَاحٌ لَّهُمْ خَيْرٌ</p>
+            <p class="text-sm font-semibold text-charcoal italic mb-3">“And they ask you about orphans. Say, ‘Improvement for them is best.’”</p>
+            <p class="font-bangla text-sm text-charcoal/80 pt-3 border-t border-indigoMain/15">“তারা আপনাকে এতিমদের সম্পর্কে জিজ্ঞাসা করে; বলুন, তাদের জন্য কল্যাণকর ব্যবস্থা করা উত্তম।”</p>
           </div>
-
-          <div class="bg-white rounded-3xl p-7 border border-borderSoft shadow-sm card-hover flex flex-col justify-between reveal">
-            <div>
-              <div class="flex items-center justify-between mb-5">
-                <span class="px-3 py-1 rounded-full bg-salmon/30 text-charcoal text-[11px] font-extrabold uppercase">Sahih al-Bukhari &bull; 5304</span>
-                <i data-lucide="heart-handshake" class="w-5 h-5 text-coral"></i>
-              </div>
-              <p class="font-arabic text-2xl sm:text-[28px] font-bold text-indigoMain text-right leading-[1.9] mb-5" dir="rtl">
-                أَنَا وَكَافِلُ الْيَتِيمِ فِي الْجَنَّةِ هَكَذَا
-              </p>
-              <p class="text-sm font-semibold text-charcoal italic leading-relaxed mb-3">
-                “The one who cares for an orphan and myself will be together in Paradise like this.” <span class="not-italic text-xs text-slateMuted">(Index &amp; middle fingers held together)</span>
-              </p>
-              <p class="font-bangla text-sm font-medium text-slateMuted leading-relaxed pt-3 border-t border-borderSoft">
-                “আমি এবং এতিমের লালন-পালনকারী জান্নাতে এভাবে পাশাপাশি থাকব।”
-              </p>
-            </div>
+          <div class="bg-white rounded-3xl p-7 border border-borderSoft shadow-sm card-hover reveal">
+            <span class="px-3 py-1 rounded-full bg-salmon/30 text-charcoal text-[11px] font-extrabold uppercase">Sahih al-Bukhari &bull; 5304</span>
+            <p class="font-arabic text-2xl font-bold text-indigoMain text-right leading-[1.9] my-5" dir="rtl">أَنَا وَكَافِلُ الْيَتِيمِ فِي الْجَنَّةِ هَكَذَا</p>
+            <p class="text-sm font-semibold text-charcoal italic mb-3">“The one who cares for an orphan and myself will be together in Paradise like this.”</p>
+            <p class="font-bangla text-sm text-slateMuted pt-3 border-t border-borderSoft">“আমি এবং এতিমের লালন-পালনকারী জান্নাতে এভাবে পাশাপাশি থাকব।”</p>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 4. SOFT LAVENDER (#C9B6F2) MISSION & 3 PILLARS -->
-    <div class="bg-lavender/35 py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
-      <div class="max-w-7xl mx-auto">
-        <div class="text-center max-w-3xl mx-auto mb-12 reveal">
-          <span class="inline-block px-3.5 py-1 rounded-full bg-white text-indigoMain text-xs font-extrabold uppercase tracking-wider mb-3 shadow-sm">
-            Ummatan Wasatan
-          </span>
-          <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-charcoal mb-3" data-i18n="mis_title">
-            Not Just Shelter. A Balanced Future.
-          </h2>
-          <p class="text-sm sm:text-base text-slateMuted font-medium leading-relaxed" data-i18n="mis_sub">
-            We blend secular schooling, deep Islamic character development (Tarbiyah), and practical ICT skills so every child graduates independent and principled.
-          </p>
-        </div>
-
-        <div class="grid md:grid-cols-3 gap-6">
-          <div class="bg-white rounded-3xl overflow-hidden border border-borderSoft card-hover reveal">
-            <div class="h-48 overflow-hidden relative">
-              <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=800&q=80" onerror="this.src='https://placehold.co/800x500/4A55D6/FFFFFF?text=Modern+Education'" alt="Modern Education" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
-              <div class="absolute top-3 left-3 w-10 h-10 rounded-xl bg-indigoMain text-white flex items-center justify-center shadow-md">
-                <i data-lucide="graduation-cap" class="w-5 h-5"></i>
-              </div>
-            </div>
-            <div class="p-6">
-              <h3 class="font-display text-xl font-extrabold text-charcoal mb-2" data-i18n="pil1_t">Modern Education</h3>
-              <p class="text-sm text-slateMuted leading-relaxed" data-i18n="pil1_d">Formal schooling, structured evening tutoring, and local scholarships supporting 10–15 non-residential students.</p>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-3xl overflow-hidden border border-borderSoft card-hover reveal">
-            <div class="h-48 overflow-hidden relative">
-              <img src="https://images.unsplash.com/photo-1585036156171-384164a8c675?auto=format&fit=crop&w=800&q=80" onerror="this.src='https://placehold.co/800x500/C9B6F2/1F1F24?text=Islamic+Tarbiyah'" alt="Islamic Tarbiyah" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
-              <div class="absolute top-3 left-3 w-10 h-10 rounded-xl bg-coral text-white flex items-center justify-center shadow-md">
-                <i data-lucide="book-open" class="w-5 h-5"></i>
-              </div>
-            </div>
-            <div class="p-6">
-              <h3 class="font-display text-xl font-extrabold text-charcoal mb-2" data-i18n="pil2_t">Islamic Tarbiyah</h3>
-              <p class="text-sm text-slateMuted leading-relaxed" data-i18n="pil2_d">Daily Fajr &amp; Quran circles, compassionate mentorship, and practical Akhlaq character building without harsh pressure.</p>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-3xl overflow-hidden border border-borderSoft card-hover reveal">
-            <div class="h-48 overflow-hidden relative">
-              <img src="https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=800&q=80" onerror="this.src='https://placehold.co/800x500/FF9E80/1F1F24?text=Digital+Empowerment'" alt="Digital Empowerment" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
-              <div class="absolute top-3 left-3 w-10 h-10 rounded-xl bg-salmon text-charcoal flex items-center justify-center shadow-md">
-                <i data-lucide="laptop" class="w-5 h-5"></i>
-              </div>
-            </div>
-            <div class="p-6">
-              <h3 class="font-display text-xl font-extrabold text-charcoal mb-2" data-i18n="pil3_t">Digital Empowerment</h3>
-              <p class="text-sm text-slateMuted leading-relaxed" data-i18n="pil3_d">Hands-on computer literacy, typing, and coding skills preparing youth for higher education and careers after age 18.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 5. PHASE 1 PILOT BLUEPRINT -->
+    <!-- Phase 1 Pilot Blueprint (Rooms) -->
     <div class="bg-white py-16 sm:py-20 px-4 sm:px-6 lg:px-8">
       <div class="max-w-7xl mx-auto">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 reveal">
           <div>
-            <span class="inline-block px-3.5 py-1 rounded-full bg-salmon/35 text-charcoal text-xs font-extrabold uppercase tracking-wider mb-3">
-              Feni, Bangladesh
-            </span>
+            <span class="inline-block px-3.5 py-1 rounded-full bg-salmon/35 text-charcoal text-xs font-extrabold uppercase tracking-wider mb-3">Feni, Bangladesh</span>
             <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-charcoal" data-i18n="bp_title">Phase 1 Pilot Blueprint</h2>
           </div>
-          <p class="text-sm text-slateMuted max-w-md font-medium" data-i18n="bp_sub">
-            Lean, minimalist 3-room apartment setup designed for long-term sustainability. (Visual inspiration photos shown.)
-          </p>
+          <p class="text-sm text-slateMuted max-w-md font-medium" data-i18n="bp_sub">Lean, minimalist 3-room apartment setup designed for long-term sustainability.</p>
         </div>
 
-        <!-- Pilot Stats Row (Single Row) -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-12 reveal">
           <div class="rounded-2xl bg-indigoMain text-white p-5 shadow-sm"><div class="font-display text-3xl font-extrabold">5</div><div class="text-xs font-bold text-white/85 mt-1">Residential Children (8–18)</div></div>
           <div class="rounded-2xl bg-lavender text-charcoal p-5 shadow-sm"><div class="font-display text-3xl font-extrabold">10–15</div><div class="text-xs font-bold text-charcoal/80 mt-1">Scholarship Students</div></div>
@@ -536,118 +363,125 @@
           <div class="rounded-2xl bg-salmon/45 text-charcoal p-5 shadow-sm"><div class="font-display text-3xl font-extrabold">Jan 2028</div><div class="text-xs font-bold text-charcoal/80 mt-1">Official Launch Date</div></div>
         </div>
 
-        <!-- 3-Room Apartment Arch-Framed Inspiration Cards -->
         <div class="grid md:grid-cols-3 gap-6">
           <div class="rounded-3xl border border-borderSoft p-5 bg-white card-hover reveal">
             <div class="h-52 islamic-arch overflow-hidden mb-4 border-2 border-lavender/60 relative">
-              <img id="room1-img" src="https://wltzygqskijiiljcappu.supabase.co/storage/v1/object/public/site-images/uploads/1798410180733-study-hall-feni.PNG" onerror="this.src='https://placehold.co/800x600/C9B6F2/1F1F24?text=Study+Hall'" alt="Study Hall inspiration" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
-              <span class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/90 text-[10px] font-extrabold text-indigoMain shadow-sm whitespace-nowrap">Planned Feni Layout</span>
+              <img id="room1-img" src="https://wltzygqskijiiljcappu.supabase.co/storage/v1/object/public/site-images/uploads/1798410180733-study-hall-feni.PNG" onerror="this.src='https://placehold.co/800x600/C9B6F2/1F1F24?text=Study+Hall'" alt="Study Hall" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
             </div>
             <h3 class="font-display font-extrabold text-lg text-charcoal">1. Study Hall &amp; Classroom</h3>
-            <p class="text-xs text-slateMuted mt-1 leading-relaxed">Linear desks for laptop/ICT study, routine whiteboard, educational charts, and floor cushions.</p>
+            <p class="text-xs text-slateMuted mt-1 leading-relaxed">Linear desks for laptop/ICT study, routine whiteboard, and floor cushions.</p>
           </div>
           <div class="rounded-3xl border border-borderSoft p-5 bg-white card-hover reveal">
             <div class="h-52 islamic-arch overflow-hidden mb-4 border-2 border-salmon/60 relative">
-              <img id="room2-img" src="https://wltzygqskijiiljcappu.supabase.co/storage/v1/object/public/site-images/uploads/1798410189018-childrens-bedroom-feni..PNG" onerror="this.src='https://placehold.co/800x600/FF9E80/1F1F24?text=Bedroom'" alt="Children bedroom inspiration" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
-              <span class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/90 text-[10px] font-extrabold text-coral shadow-sm whitespace-nowrap">Planned Feni Layout</span>
+              <img id="room2-img" src="https://wltzygqskijiiljcappu.supabase.co/storage/v1/object/public/site-images/uploads/1798410189018-childrens-bedroom-feni..PNG" onerror="this.src='https://placehold.co/800x600/FF9E80/1F1F24?text=Bedroom'" alt="Bedroom" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
             </div>
             <h3 class="font-display font-extrabold text-lg text-charcoal">2. Children’s Bedroom</h3>
-            <p class="text-xs text-slateMuted mt-1 leading-relaxed">2 metal double bunk beds, 1 single bed, uniform 5-drawer wardrobes, and cozy reading nook.</p>
+            <p class="text-xs text-slateMuted mt-1 leading-relaxed">2 metal double bunk beds, 1 single bed, wardrobes, and reading nook.</p>
           </div>
           <div class="rounded-3xl border border-borderSoft p-5 bg-white card-hover reveal">
             <div class="h-52 islamic-arch overflow-hidden mb-4 border-2 border-indigoMain/30 relative">
-              <img id="room3-img" src="https://wltzygqskijiiljcappu.supabase.co/storage/v1/object/public/site-images/uploads/1798410196684-dining-area-feni.jpg" onerror="this.src='https://placehold.co/800x600/4A55D6/FFFFFF?text=Dining+Area'" alt="Dining area inspiration" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
-              <span class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-white/90 text-[10px] font-extrabold text-indigoMain shadow-sm whitespace-nowrap">Planned Feni Layout</span>
+              <img id="room3-img" src="https://wltzygqskijiiljcappu.supabase.co/storage/v1/object/public/site-images/uploads/1798410196684-dining-area-feni.jpg" onerror="this.src='https://placehold.co/800x600/4A55D6/FFFFFF?text=Dining+Area'" alt="Dining Area" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
             </div>
             <h3 class="font-display font-extrabold text-lg text-charcoal">3. Dining Area</h3>
-            <p class="text-xs text-slateMuted mt-1 leading-relaxed">Wooden dining table with 6 chairs, service counter, storage bins, and weekly nutritious menu board.</p>
+            <p class="text-xs text-slateMuted mt-1 leading-relaxed">Wooden dining table with 6 chairs, service counter, and weekly menu board.</p>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 6. DAILY SCHEDULE & THREE-POCKET LEDGER -->
-    <div id="transparency-section" class="bg-lavender/20 py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-t border-borderSoft">
+    <!-- Home Preview: Latest Weekly Updates -->
+    <div class="bg-lavender/20 py-16 px-4 sm:px-6 lg:px-8 border-t border-borderSoft">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-indigoMain text-white text-[11px] font-extrabold uppercase mb-2">News &amp; Blog</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal">Latest Weekly Updates</h2>
+          </div>
+          <button onclick="navigate('updates')" class="text-sm font-extrabold text-indigoMain hover:text-coral inline-flex items-center gap-1">
+            View All Updates <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="homeUpdatesPreview" class="grid md:grid-cols-3 gap-6">
+          <div class="col-span-full text-center py-8 text-xs text-slateMuted">Loading latest updates...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transparency -->
+    <div id="transparency-section" class="bg-white py-16 sm:py-20 px-4 sm:px-6 lg:px-8 border-t border-borderSoft">
       <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-10">
-        <div class="lg:col-span-6 reveal">
-          <span class="inline-block px-3 py-1 rounded-full bg-indigoMain text-white text-[11px] font-extrabold uppercase mb-3">Balanced Routine</span>
-          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal mb-5" data-i18n="sch_title">Daily Schedule (4:30 AM – 10 PM)</h2>
+        <div class="lg:col-span-6">
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal mb-5">Daily Schedule (4:30 AM – 10 PM)</h2>
           <div class="bg-white rounded-3xl border border-borderSoft overflow-hidden shadow-sm">
             <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-indigoMain text-white">
-                <tr>
-                  <th class="px-4 sm:px-5 py-3.5 font-extrabold">Time</th>
-                  <th class="px-4 sm:px-5 py-3.5 font-extrabold">Activity</th>
-                </tr>
-              </thead>
+              <thead class="bg-indigoMain text-white"><tr><th class="px-5 py-3.5">Time</th><th class="px-5 py-3.5">Activity</th></tr></thead>
               <tbody class="divide-y divide-borderSoft font-medium">
-                <tr><td class="px-4 sm:px-5 py-3.5 font-extrabold text-indigoMain whitespace-nowrap">4:30 – 6:15 AM</td><td class="px-4 sm:px-5 py-3.5">Fajr Prayer, Quran &amp; Morning Tarbiyah</td></tr>
-                <tr><td class="px-4 sm:px-5 py-3.5 font-extrabold text-indigoMain whitespace-nowrap">10:00 AM – 4:00 PM</td><td class="px-4 sm:px-5 py-3.5">Formal School Education</td></tr>
-                <tr><td class="px-4 sm:px-5 py-3.5 font-extrabold text-indigoMain whitespace-nowrap">4:30 – 5:45 PM</td><td class="px-4 sm:px-5 py-3.5">Sports &amp; Outdoor Play</td></tr>
-                <tr><td class="px-4 sm:px-5 py-3.5 font-extrabold text-indigoMain whitespace-nowrap">6:45 – 8:30 PM</td><td class="px-4 sm:px-5 py-3.5">Homework, Tuition &amp; ICT Training</td></tr>
-                <tr><td class="px-4 sm:px-5 py-3.5 font-extrabold text-indigoMain whitespace-nowrap">10:00 PM</td><td class="px-4 sm:px-5 py-3.5">Lights Out &amp; Rest</td></tr>
+                <tr><td class="px-5 py-3.5 font-extrabold text-indigoMain whitespace-nowrap">4:30 – 6:15 AM</td><td class="px-5 py-3.5">Fajr Prayer, Quran &amp; Morning Tarbiyah</td></tr>
+                <tr><td class="px-5 py-3.5 font-extrabold text-indigoMain whitespace-nowrap">6:15 – 7:30 AM</td><td class="px-5 py-3.5">Physical Exercise, Shower &amp; Breakfast</td></tr>
+                <tr><td class="px-5 py-3.5 font-extrabold text-indigoMain whitespace-nowrap">7:30 – 9:30 AM</td><td class="px-5 py-3.5">Homework Review &amp; School Preparation</td></tr>
+                <tr><td class="px-5 py-3.5 font-extrabold text-indigoMain whitespace-nowrap">10:00 AM – 4:00 PM</td><td class="px-5 py-3.5">Formal School Education</td></tr>
+                <tr><td class="px-5 py-3.5 font-extrabold text-indigoMain whitespace-nowrap">4:30 – 5:45 PM</td><td class="px-5 py-3.5">Sports &amp; Outdoor Play</td></tr>
+                <tr><td class="px-5 py-3.5 font-extrabold text-indigoMain whitespace-nowrap">6:45 – 8:30 PM</td><td class="px-5 py-3.5">Homework, Tuition &amp; ICT Training</td></tr>
+                <tr><td class="px-5 py-3.5 font-extrabold text-indigoMain whitespace-nowrap">8:30 – 9:30 PM</td><td class="px-5 py-3.5">Dinner, Reflection &amp; Reading</td></tr>
+                <tr><td class="px-5 py-3.5 font-extrabold text-indigoMain whitespace-nowrap">10:00 PM</td><td class="px-5 py-3.5">Lights Out &amp; Rest</td></tr>
               </tbody>
             </table>
           </div>
         </div>
-
-        <div class="lg:col-span-6 reveal">
-          <span class="inline-block px-3 py-1 rounded-full bg-coral text-white text-[11px] font-extrabold uppercase mb-3">Transparency</span>
-          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal mb-5" data-i18n="tp_title">Three-Pocket Financial Ledger</h2>
-          <div class="space-y-4">
-            <div class="bg-white rounded-2xl p-5 border-l-4 border-indigoMain shadow-sm">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="font-display font-extrabold text-base text-charcoal">1. Seed Fund</h3>
-                <span class="px-2.5 py-0.5 rounded-full bg-lavender/45 text-[11px] font-extrabold text-charcoal">~15 Lakh BDT</span>
-              </div>
-              <p class="text-xs text-slateMuted mt-1">Personal baseline capital for lease deposit, bunk beds, laptops, and Phase 1 infrastructure setup.</p>
-            </div>
-            <div class="bg-white rounded-2xl p-5 border-l-4 border-salmon shadow-sm">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="font-display font-extrabold text-base text-charcoal">2. Sadaqah &amp; General Fund</h3>
-                <span id="ledgerSadaqahTotal" class="px-2.5 py-0.5 rounded-full bg-salmon/35 text-[11px] font-extrabold text-charcoal">$0 logged</span>
-              </div>
-              <p class="text-xs text-slateMuted mt-1">Covers monthly staff stipends, food, utilities, ICT maintenance, and non-residential student scholarships.</p>
-            </div>
-            <div class="bg-white rounded-2xl p-5 border-l-4 border-coral shadow-sm">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="font-display font-extrabold text-base text-charcoal">3. Zakat Fund (Strict Tamlik)</h3>
-                <span id="ledgerZakatTotal" class="px-2.5 py-0.5 rounded-full bg-coral text-white text-[11px] font-extrabold">$0 logged</span>
-              </div>
-              <p class="text-xs text-slateMuted mt-1">Strictly separated account. Never mixed with operational overhead; distributed solely under Tamlik rules.</p>
-            </div>
+        <div class="lg:col-span-6 space-y-4">
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal mb-5">Three-Pocket Financial Ledger</h2>
+          <div class="bg-white rounded-2xl p-5 border-l-4 border-indigoMain shadow-sm border border-borderSoft">
+            <div class="flex justify-between"><h3 class="font-extrabold">1. Seed Fund</h3><span class="px-2.5 py-0.5 rounded-full bg-lavender/45 text-[11px] font-extrabold">~15 Lakh BDT</span></div>
+            <p class="text-xs text-slateMuted mt-1">Personal baseline capital for lease deposit, bunk beds, laptops, and setup.</p>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border-l-4 border-salmon shadow-sm border border-borderSoft">
+            <div class="flex justify-between"><h3 class="font-extrabold">2. Sadaqah &amp; General Fund</h3><span id="ledgerSadaqahTotal" class="px-2.5 py-0.5 rounded-full bg-salmon/35 text-[11px] font-extrabold">$0 logged</span></div>
+            <p class="text-xs text-slateMuted mt-1">Covers monthly staff stipends, food, utilities, and scholarships.</p>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border-l-4 border-coral shadow-sm border border-borderSoft">
+            <div class="flex justify-between"><h3 class="font-extrabold">3. Zakat Fund (Strict Tamlik)</h3><span id="ledgerZakatTotal" class="px-2.5 py-0.5 rounded-full bg-coral text-white text-[11px] font-extrabold">$0 logged</span></div>
+            <p class="text-xs text-slateMuted mt-1">Strictly separated account distributed solely under Tamlik rules.</p>
+          </div>
+          <div class="rounded-2xl bg-indigoMain/5 border border-indigoMain/15 p-4 text-xs text-charcoal/80">
+            <strong>Transparency Guarantee:</strong> Every pledge recorded on this portal updates your downloadable receipt and logs against its designated pocket.
           </div>
         </div>
       </div>
     </div>
-
   </section>
 
   <!-- =====================================================
        VIEW 2: ABOUT US
        ===================================================== -->
   <section id="view-about" class="view-section">
-    <div class="bg-indigoMain islamic-pattern-light text-white py-14 px-4 text-center relative overflow-hidden">
-      <div class="relative z-10">
-        <h1 class="font-display text-4xl sm:text-5xl font-extrabold mb-2">About Wasat Foundation</h1>
-        <p class="font-arabic text-3xl sm:text-4xl font-bold text-lavender my-2">أُمَّةً وَسَطًا</p>
-        <p class="text-sm sm:text-base text-white/85 max-w-2xl mx-auto">A balanced residential orphanage &amp; educational model in Feni, Bangladesh.</p>
+    <div class="bg-indigoMain islamic-pattern-light text-white py-16 px-4 text-center relative overflow-hidden">
+      <div class="max-w-3xl mx-auto relative z-10">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-extrabold uppercase tracking-wider mb-3">Our Story &amp; Ethos</span>
+        <h1 class="font-display text-4xl sm:text-5xl font-extrabold mb-3">About Wasat Foundation</h1>
+        <p class="text-sm sm:text-base text-white/85">A balanced residential orphanage and educational initiative in Feni, Bangladesh rooted in Ummatan Wasatan.</p>
       </div>
     </div>
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-14 grid md:grid-cols-2 gap-10 items-center">
-      <div class="space-y-4">
-        <span class="inline-block px-3 py-1 rounded-full bg-lavender/45 text-indigoMain text-xs font-extrabold uppercase">Our Purpose</span>
-        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal">Rooted in Faith, Driven by Excellence</h2>
-        <p class="text-sm sm:text-base text-slateMuted leading-relaxed">
-          <em>Wasat</em> means balance. Planned remotely from New York through 2026–2027, our foundation opens in Feni in January 2028 so orphaned children receive both strong Islamic character and modern career-ready skills.
-        </p>
-        <div class="bg-lavender/30 rounded-3xl p-6 text-charcoal border border-lavender/60">
-          <h3 class="font-display text-lg font-extrabold mb-1">Long-Term Post-18 Transition</h3>
-          <p class="text-sm font-medium text-charcoal/85">Children stay through age 18, then transition cleanly into higher education, technical diplomas, or foundation leadership and IT roles.</p>
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-16 space-y-12">
+      <div class="grid md:grid-cols-2 gap-8 items-center">
+        <div class="space-y-4 text-sm text-slateMuted leading-relaxed">
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal">Why “Wasat” (Balance)?</h2>
+          <p>In Islamic tradition, <em>Ummatan Wasatan</em> means a balanced, just community. Too many orphanages force a false choice between traditional religious upbringing and modern academic readiness.</p>
+          <p>Planned remotely from New York through 2026–2027, Wasat Foundation opens in Feni in January 2028 so orphaned children grow with strong Islamic character, emotional safety, formal schooling, and real ICT/career skills.</p>
         </div>
-      </div>
-      <div class="rounded-3xl overflow-hidden shadow-xl border-4 border-lavender/50 h-80">
-        <img src="https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=900&q=80" onerror="this.src='https://placehold.co/900x600/4A55D6/FFFFFF?text=Wasat+Community'" alt="Students learning together" class="w-full h-full object-cover" />
+        <div class="bg-lavender/25 rounded-3xl p-7 border border-lavender space-y-4">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-indigoMain text-white flex items-center justify-center shrink-0"><i data-lucide="compass" class="w-4 h-4"></i></div>
+            <div><h3 class="font-extrabold text-sm text-charcoal">Vision</h3><p class="text-xs text-charcoal/80 mt-0.5">Self-reliant, ethical, and educated youth who give back to their families and communities.</p></div>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-coral text-white flex items-center justify-center shrink-0"><i data-lucide="heart-handshake" class="w-4 h-4"></i></div>
+            <div><h3 class="font-extrabold text-sm text-charcoal">Mission</h3><p class="text-xs text-charcoal/80 mt-0.5">Provide dignified residential care, structured tarbiyah, scholarships, and digital literacy under transparent stewardship.</p></div>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-salmon text-charcoal flex items-center justify-center shrink-0"><i data-lucide="shield" class="w-4 h-4"></i></div>
+            <div><h3 class="font-extrabold text-sm text-charcoal">Safeguarding First</h3><p class="text-xs text-charcoal/80 mt-0.5">Child protection, privacy, vetted staff, and strict separation of Zakat and Sadaqah funds.</p></div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -656,28 +490,28 @@
        VIEW 3: OUR MODEL
        ===================================================== -->
   <section id="view-model" class="view-section">
-    <div class="bg-lavender py-14 px-4 text-center">
-      <h1 class="font-display text-4xl sm:text-5xl font-extrabold text-charcoal mb-2">Our Residential Model</h1>
-      <p class="text-sm sm:text-base font-medium text-charcoal/80">Structured care for 5 residential children &amp; 10–15 scholarship students.</p>
-    </div>
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-14 grid md:grid-cols-2 gap-6">
-      <div class="bg-white rounded-3xl border border-borderSoft p-7 shadow-sm card-hover">
-        <h2 class="font-display text-2xl font-extrabold text-indigoMain mb-3">Lean Team of 3–4 Staff</h2>
-        <ul class="list-disc list-inside text-sm text-slateMuted space-y-2">
-          <li>1 Live-in Caretaker / House Warden</li>
-          <li>1 Part-time Academic &amp; IT Tutor (evening study block)</li>
-          <li>1 Part-time Islamic Tarbiyah Teacher</li>
-          <li>1 Part-time Cook &amp; Maintenance Assistant</li>
-        </ul>
+    <div class="bg-lavender py-16 px-4 text-center">
+      <div class="max-w-3xl mx-auto">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-white text-indigoMain text-xs font-extrabold uppercase tracking-wider mb-3">Pilot Architecture</span>
+        <h1 class="font-display text-4xl sm:text-5xl font-extrabold text-charcoal mb-3">Our Residential Model</h1>
+        <p class="text-sm sm:text-base text-charcoal/80">Structured care for 5 residential children &amp; 10–15 non-residential scholarship students.</p>
       </div>
-      <div class="bg-white rounded-3xl border border-borderSoft p-7 shadow-sm card-hover">
-        <h2 class="font-display text-2xl font-extrabold text-coral mb-3">Core Safeguarding Standards</h2>
-        <ul class="list-disc list-inside text-sm text-slateMuted space-y-2">
-          <li>Child-safe, dignity-first mentorship policies</li>
-          <li>Balanced nutrition &amp; routine health checkups</li>
-          <li>Dedicated study &amp; computer access hours</li>
-          <li>Transparent financial reporting across 3 ledgers</li>
-        </ul>
+    </div>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 grid md:grid-cols-3 gap-6">
+      <div class="bg-white rounded-3xl p-6 border border-borderSoft shadow-sm card-hover">
+        <div class="w-11 h-11 rounded-2xl bg-indigoMain/10 text-indigoMain flex items-center justify-center mb-4"><i data-lucide="home" class="w-5 h-5"></i></div>
+        <h3 class="font-display font-extrabold text-lg mb-2">Home-Style Apartment</h3>
+        <p class="text-xs text-slateMuted leading-relaxed">A 3-room family-scale flat in Feni rather than an overcrowded institution—fostering belonging, cleanliness, and personal attention.</p>
+      </div>
+      <div class="bg-white rounded-3xl p-6 border border-borderSoft shadow-sm card-hover">
+        <div class="w-11 h-11 rounded-2xl bg-coral/10 text-coral flex items-center justify-center mb-4"><i data-lucide="users" class="w-5 h-5"></i></div>
+        <h3 class="font-display font-extrabold text-lg mb-2">3–4 Dedicated Staff</h3>
+        <p class="text-xs text-slateMuted leading-relaxed">Resident mentor/warden, cook/caretaker, and part-time academic/ICT tutors working to a documented daily routine.</p>
+      </div>
+      <div class="bg-white rounded-3xl p-6 border border-borderSoft shadow-sm card-hover">
+        <div class="w-11 h-11 rounded-2xl bg-lavender/40 text-indigoMain flex items-center justify-center mb-4"><i data-lucide="line-chart" class="w-5 h-5"></i></div>
+        <h3 class="font-display font-extrabold text-lg mb-2">Replicable &amp; Lean</h3>
+        <p class="text-xs text-slateMuted leading-relaxed">Low fixed overhead lets the pilot prove outcomes over 12–24 months before scaling to additional units.</p>
       </div>
     </div>
   </section>
@@ -686,652 +520,452 @@
        VIEW 4: PROGRAMS
        ===================================================== -->
   <section id="view-programs" class="view-section">
-    <div class="bg-indigoMain islamic-pattern-light text-white py-14 px-4 text-center relative overflow-hidden">
-      <div class="relative z-10">
-        <h1 class="font-display text-4xl sm:text-5xl font-extrabold mb-2">Our Programs</h1>
-        <p class="text-sm sm:text-base text-white/85">Four integrated pillars supporting children from intake to launch.</p>
+    <div class="bg-indigoMain islamic-pattern-light text-white py-16 px-4 text-center relative overflow-hidden">
+      <div class="max-w-3xl mx-auto relative z-10">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-extrabold uppercase tracking-wider mb-3">Four Pillars</span>
+        <h1 class="font-display text-4xl sm:text-5xl font-extrabold mb-3">Our Programs</h1>
+        <p class="text-sm sm:text-base text-white/85">Residential Care, Scholarships, Islamic Tarbiyah, and ICT Skills.</p>
       </div>
     </div>
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-14 grid md:grid-cols-2 gap-6">
-      <div class="p-8 rounded-3xl bg-lavender/35 border border-borderSoft card-hover"><h3 class="font-display text-2xl font-extrabold text-indigoMain mb-2">Residential Care</h3><p class="text-sm text-slateMuted">Safe housing, meals, sports, and mentorship for 5 children ages 8–18.</p></div>
-      <div class="p-8 rounded-3xl bg-salmon/25 border border-borderSoft card-hover"><h3 class="font-display text-2xl font-extrabold text-charcoal mb-2">Scholarships</h3><p class="text-sm text-slateMuted">Academic support, books, and fees for 10–15 non-residential local youth.</p></div>
-      <div class="p-8 rounded-3xl bg-white border border-borderSoft card-hover"><h3 class="font-display text-2xl font-extrabold text-coral mb-2">Islamic Tarbiyah</h3><p class="text-sm text-slateMuted">Morning Quran circles, Sunnah habits, and encouraging Akhlaq character building.</p></div>
-      <div class="p-8 rounded-3xl bg-white border border-borderSoft card-hover"><h3 class="font-display text-2xl font-extrabold text-indigoMain mb-2">ICT &amp; Digital Skills</h3><p class="text-sm text-slateMuted">Practical computer literacy, typing, and coding skills for future independence.</p></div>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 grid sm:grid-cols-2 gap-6">
+      <div class="rounded-3xl p-7 border border-borderSoft bg-white shadow-sm card-hover">
+        <span class="px-3 py-1 rounded-full bg-indigoMain/10 text-indigoMain text-[11px] font-extrabold uppercase">Pillar 01</span>
+        <h3 class="font-display font-extrabold text-xl mt-3 mb-2">Residential Orphan Care</h3>
+        <p class="text-xs sm:text-sm text-slateMuted leading-relaxed">Full housing, nutritious meals, healthcare checkups, clothing, and emotional mentorship for 5 boys aged 8–18.</p>
+      </div>
+      <div class="rounded-3xl p-7 border border-borderSoft bg-white shadow-sm card-hover">
+        <span class="px-3 py-1 rounded-full bg-coral/10 text-coral text-[11px] font-extrabold uppercase">Pillar 02</span>
+        <h3 class="font-display font-extrabold text-xl mt-3 mb-2">Community Scholarships</h3>
+        <p class="text-xs sm:text-sm text-slateMuted leading-relaxed">Tuition, books, and exam fee stipends for 10–15 local orphaned and underprivileged students living with extended family.</p>
+      </div>
+      <div class="rounded-3xl p-7 border border-borderSoft bg-white shadow-sm card-hover">
+        <span class="px-3 py-1 rounded-full bg-lavender/45 text-indigoMain text-[11px] font-extrabold uppercase">Pillar 03</span>
+        <h3 class="font-display font-extrabold text-xl mt-3 mb-2">Quran &amp; Islamic Tarbiyah</h3>
+        <p class="text-xs sm:text-sm text-slateMuted leading-relaxed">Daily Fajr recitation, tajweed, adab, Islamic history, and character-building mentorship without harsh discipline.</p>
+      </div>
+      <div class="rounded-3xl p-7 border border-borderSoft bg-white shadow-sm card-hover">
+        <span class="px-3 py-1 rounded-full bg-salmon/35 text-charcoal text-[11px] font-extrabold uppercase">Pillar 04</span>
+        <h3 class="font-display font-extrabold text-xl mt-3 mb-2">ICT &amp; Future Skills</h3>
+        <p class="text-xs sm:text-sm text-slateMuted leading-relaxed">Evening laptop labs covering English communication, typing, basic office tools, coding fundamentals, and financial literacy.</p>
+      </div>
     </div>
   </section>
 
   <!-- =====================================================
-       VIEW 5: JOURNEY / TIMELINE
+       VIEW 5: WEEKLY UPDATES / NEWS & BLOG (LIVE FROM SUPABASE)
+       ===================================================== -->
+  <section id="view-updates" class="view-section">
+    <div class="bg-indigoMain islamic-pattern-light text-white py-16 px-4 text-center relative overflow-hidden">
+      <div class="relative z-10 max-w-3xl mx-auto">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-extrabold uppercase tracking-wider mb-3">News &amp; Progress</span>
+        <h1 class="font-display text-4xl sm:text-5xl font-extrabold mb-2">Weekly Updates</h1>
+        <p class="text-sm sm:text-base text-white/85">Follow our journey, milestones, and photos—and share them with friends and family.</p>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14">
+      <div id="updatesGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <p class="col-span-full text-center text-sm text-slateMuted py-12">Loading updates...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       VIEW 6: JOURNEY
        ===================================================== -->
   <section id="view-journey" class="view-section">
-    <div class="bg-lavender py-14 px-4 text-center">
-      <h1 class="font-display text-4xl sm:text-5xl font-extrabold text-charcoal mb-2">Our Journey (2026–2028+)</h1>
-      <p class="text-sm sm:text-base font-medium text-charcoal/80">Remote preparation from New York to launch in Feni.</p>
+    <div class="bg-lavender py-16 px-4 text-center">
+      <div class="max-w-3xl mx-auto">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-white text-indigoMain text-xs font-extrabold uppercase tracking-wider mb-3">Roadmap</span>
+        <h1 class="font-display text-4xl sm:text-5xl font-extrabold text-charcoal mb-3">Our Journey (2026–2028+)</h1>
+        <p class="text-sm sm:text-base text-charcoal/80">Transparent milestones from remote planning to official Feni launch.</p>
+      </div>
     </div>
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-14 space-y-5">
-      <div class="p-6 rounded-3xl bg-white border-2 border-indigoMain flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><h3 class="font-display text-xl font-extrabold text-indigoMain">2026 – 2027: New York Prep</h3><p class="text-sm text-slateMuted">Operational manual, curriculum design, and bilingual website.</p></div><span class="px-3 py-1 rounded-full bg-coral text-white text-xs font-extrabold self-start">Active</span></div>
-      <div class="p-6 rounded-3xl bg-white border border-borderSoft flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><h3 class="font-display text-xl font-extrabold text-charcoal">December 2027: Ground Setup</h3><p class="text-sm text-slateMuted">Arrival in Feni, apartment lease, furniture, and staff hiring.</p></div><span class="px-3 py-1 rounded-full bg-lavender text-charcoal text-xs font-extrabold self-start">Scheduled</span></div>
-      <div class="p-6 rounded-3xl bg-white border border-borderSoft flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><h3 class="font-display text-xl font-extrabold text-charcoal">January 2028: Official Launch</h3><p class="text-sm text-slateMuted">Phase 1 opens for 5 residential children and 10–15 scholarship students.</p></div><span class="px-3 py-1 rounded-full bg-salmon/50 text-charcoal text-xs font-extrabold self-start">Target</span></div>
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-16 space-y-6">
+      <div class="flex gap-4 items-start bg-white rounded-3xl p-6 border border-borderSoft shadow-sm">
+        <span class="px-3 py-1 rounded-full bg-indigoMain text-white text-xs font-extrabold shrink-0">2026</span>
+        <div><h3 class="font-display font-extrabold text-lg">Blueprint, Policies &amp; Digital Portal</h3><p class="text-xs sm:text-sm text-slateMuted mt-1">Drafting safeguarding policies, Three-Pocket ledger design, and launching wasatfoundationbd.org.</p></div>
+      </div>
+      <div class="flex gap-4 items-start bg-white rounded-3xl p-6 border border-borderSoft shadow-sm">
+        <span class="px-3 py-1 rounded-full bg-lavender text-charcoal text-xs font-extrabold shrink-0">Mid 2027</span>
+        <div><h3 class="font-display font-extrabold text-lg">Site Selection &amp; Staff Vetting</h3><p class="text-xs sm:text-sm text-slateMuted mt-1">Shortlisting a safe 3-room apartment in Feni, finalizing local advisors, and vetting resident staff.</p></div>
+      </div>
+      <div class="flex gap-4 items-start bg-white rounded-3xl p-6 border border-borderSoft shadow-sm">
+        <span class="px-3 py-1 rounded-full bg-salmon text-charcoal text-xs font-extrabold shrink-0">Dec 2027</span>
+        <div><h3 class="font-display font-extrabold text-lg">Furnishing &amp; Pre-Launch Setup</h3><p class="text-xs sm:text-sm text-slateMuted mt-1">Installing bunk beds, study desks, laptops, kitchen essentials, and onboarding our first cohort.</p></div>
+      </div>
+      <div class="flex gap-4 items-start bg-white rounded-3xl p-6 border-2 border-coral shadow-sm">
+        <span class="px-3 py-1 rounded-full bg-coral text-white text-xs font-extrabold shrink-0">Jan 2028</span>
+        <div><h3 class="font-display font-extrabold text-lg">Official Launch &amp; Live Gateway</h3><p class="text-xs sm:text-sm text-slateMuted mt-1">Full residential operations begin in Feni alongside transparent monthly donor reporting.</p></div>
+      </div>
     </div>
   </section>
 
   <!-- =====================================================
-       VIEW 6: GET INVOLVED
+       VIEW 7: GET INVOLVED
        ===================================================== -->
   <section id="view-involved" class="view-section">
-    <div class="bg-indigoMain islamic-pattern-light text-white py-14 px-4 text-center relative overflow-hidden">
-      <div class="relative z-10">
-        <h1 class="font-display text-4xl sm:text-5xl font-extrabold mb-2">Get Involved</h1>
-        <p class="text-sm sm:text-base text-white/85">Express interest as a volunteer, tutor, or launch supporter.</p>
+    <div class="bg-indigoMain islamic-pattern-light text-white py-16 px-4 text-center relative overflow-hidden">
+      <div class="max-w-3xl mx-auto relative z-10">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-extrabold uppercase tracking-wider mb-3">Partner With Us</span>
+        <h1 class="font-display text-4xl sm:text-5xl font-extrabold mb-3">Get Involved</h1>
+        <p class="text-sm sm:text-base text-white/85">Volunteer your skills, advise remotely, or become a founding supporter.</p>
       </div>
     </div>
     <div class="max-w-2xl mx-auto px-4 py-14">
       <div class="bg-white rounded-3xl border border-borderSoft p-6 sm:p-10 shadow-md">
+        <h2 class="font-display font-extrabold text-2xl text-charcoal mb-2">Volunteer &amp; Advisor Form</h2>
+        <p class="text-xs text-slateMuted mb-6">Tell us how you'd like to help—teaching, ICT, fundraising, or local logistics in Feni.</p>
         <form id="volunteerForm" class="space-y-4">
-          <div class="grid sm:grid-cols-2 gap-4">
-            <div><label class="block text-xs font-bold text-charcoal mb-1.5">Full Name *</label><input name="name" type="text" required class="w-full px-4 py-2.5 rounded-xl border border-borderSoft text-sm focus:outline-none focus:border-indigoMain" /></div>
-            <div><label class="block text-xs font-bold text-charcoal mb-1.5">Email *</label><input name="email" type="email" required class="w-full px-4 py-2.5 rounded-xl border border-borderSoft text-sm focus:outline-none focus:border-indigoMain" /></div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-charcoal mb-1.5">Area of Interest</label>
-            <select name="interest" class="w-full px-4 py-2.5 rounded-xl border border-borderSoft text-sm focus:outline-none focus:border-indigoMain bg-white">
-              <option>Academic &amp; IT Tutoring</option>
-              <option>Islamic Tarbiyah Mentorship</option>
-              <option>Feni Ground Support</option>
-              <option>Donor &amp; Launch Updates</option>
-            </select>
-          </div>
-          <div><label class="block text-xs font-bold text-charcoal mb-1.5">Message</label><textarea name="message" rows="3" class="w-full px-4 py-2.5 rounded-xl border border-borderSoft text-sm focus:outline-none focus:border-indigoMain"></textarea></div>
-          <button type="submit" class="w-full py-3.5 rounded-full bg-coral hover:bg-coralDark text-white font-extrabold text-sm transition-colors">Submit Application</button>
+          <input name="name" type="text" required placeholder="Full Name *" class="w-full px-4 py-2.5 rounded-xl border border-borderSoft text-sm focus:outline-none focus:border-indigoMain" />
+          <input name="email" type="email" required placeholder="Email Address *" class="w-full px-4 py-2.5 rounded-xl border border-borderSoft text-sm focus:outline-none focus:border-indigoMain" />
+          <select name="role" class="w-full px-4 py-2.5 rounded-xl border border-borderSoft text-sm bg-white focus:outline-none focus:border-indigoMain">
+            <option value="Remote Mentor / Tutor">Remote Mentor / Tutor</option>
+            <option value="Feni Local Volunteer">Feni Local Volunteer</option>
+            <option value="Advisor / Board Support">Advisor / Board Support</option>
+            <option value="Fundraising Ambassador">Fundraising Ambassador</option>
+          </select>
+          <textarea name="message" rows="4" placeholder="Share a bit about your background or availability..." class="w-full px-4 py-2.5 rounded-xl border border-borderSoft text-sm focus:outline-none focus:border-indigoMain"></textarea>
+          <button type="submit" class="w-full py-3.5 rounded-full bg-coral hover:bg-coralDark text-white font-extrabold text-sm transition-all shadow-md">Submit Application</button>
         </form>
       </div>
     </div>
   </section>
 
-  <!-- =====================================================
-       7. PRE-FOOTER #4A55D6 BANNER +
-          OVERLAPPING WHITE "STAY IN TOUCH" FOOTER CARD
-       ===================================================== -->
-  <section class="bg-indigoMain islamic-pattern-light text-white pt-16 sm:pt-20 pb-0 overflow-hidden relative">
+  <!-- FOOTER -->
+  <section class="bg-indigoMain islamic-pattern-light text-white pt-16 pb-0 overflow-hidden relative">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-      <div class="grid md:grid-cols-12 gap-8 items-center pb-16">
-        <div class="md:col-span-7 space-y-5">
-          <h2 class="font-display text-4xl sm:text-5xl lg:text-[54px] font-extrabold uppercase leading-[0.98] tracking-tight" data-i18n="pf_title">
-            Support Our Mission
-          </h2>
-          <p class="text-base text-white/90 max-w-lg font-medium" data-i18n="pf_sub">
-            The time for balanced youth futures in Feni, Bangladesh is now—stay connected ahead of our January 2028 launch.
-          </p>
-          <button onclick="openDonationModal()" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-coral hover:bg-coralDark text-white font-extrabold text-sm transition-all shadow-lg hover:-translate-y-0.5">
-            <span data-i18n="nav_donate">Donate Now</span>
-            <i data-lucide="heart" class="w-4 h-4 fill-current"></i>
-          </button>
-        </div>
-
-        <!-- Soft Salmon #FF9E80 Striped Islamic Arch Graphic -->
-        <div class="md:col-span-5 flex justify-center md:justify-end">
-          <div class="relative w-64 sm:w-72 h-60 sm:h-64 striped-salmon islamic-arch shadow-xl p-6 flex flex-col justify-between text-charcoal float-slow">
-            <div class="bg-white/95 rounded-2xl px-4 py-3 shadow-sm text-center mt-4">
-              <div class="font-arabic text-4xl font-bold text-indigoMain leading-none">وسط</div>
-              <div class="text-[11px] font-extrabold uppercase tracking-wider text-charcoal mt-1">Ummatan Wasatan</div>
-            </div>
-            <div class="bg-white/95 rounded-xl px-3.5 py-2 text-xs font-extrabold text-charcoal self-center shadow-sm">
-              Feni &bull; Jan 2028
-            </div>
+      <footer class="bg-white text-charcoal rounded-t-[36px] px-6 sm:px-10 pt-10 pb-8 shadow-2xl">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slateMuted pb-4 border-b border-borderSoft">
+          <span>&copy; 2026–2028 Wasat Foundation (ওয়াসাত ফাউন্ডেশন) &bull; Feni, Bangladesh.</span>
+          <div class="flex gap-2 font-bold">
+            <button onclick="setLanguage('en')" class="px-3 py-1 rounded-full bg-lavender/40 text-charcoal">English</button>
+            <button onclick="setLanguage('bn')" class="px-3 py-1 rounded-full bg-lavender/40 text-charcoal font-bangla">বাংলা</button>
           </div>
         </div>
-      </div>
-
-      <!-- Overlapping Rounded White "Stay In Touch" Footer Card -->
-      <div class="relative pt-4">
-        <div class="hidden sm:block absolute -top-1 left-6 w-48 h-28 bg-lavender rounded-2xl -rotate-3 pointer-events-none"></div>
-
-        <footer class="relative z-10 bg-white text-charcoal rounded-t-[36px] px-6 sm:px-10 lg:px-12 pt-12 pb-10 shadow-2xl">
-          <div class="grid md:grid-cols-12 gap-10 pb-8 border-b border-borderSoft">
-            <div class="md:col-span-5 space-y-6">
-              <div class="grid grid-cols-2 gap-6 text-sm font-bold text-charcoal">
-                <ul class="space-y-3">
-                  <li><button onclick="navigate('involved')" class="underline underline-offset-4 hover:text-coral transition-colors">Contact Us</button></li>
-                  <li><button onclick="navigate('about')" class="underline underline-offset-4 hover:text-coral transition-colors">About Wasat</button></li>
-                  <li><button onclick="navigate('programs')" class="underline underline-offset-4 hover:text-coral transition-colors">Programs</button></li>
-                  <li><button onclick="navigate('journey')" class="underline underline-offset-4 hover:text-coral transition-colors">Journey</button></li>
-                </ul>
-                <ul class="space-y-3">
-                  <li><button onclick="navigate('involved')" class="underline underline-offset-4 hover:text-coral transition-colors">Volunteer</button></li>
-                  <li><button onclick="navigate('model')" class="underline underline-offset-4 hover:text-coral transition-colors">Our Model</button></li>
-                  <li><button onclick="openDonationModal()" class="underline underline-offset-4 hover:text-coral transition-colors">Donate</button></li>
-                  <li><button onclick="scrollToSection('transparency-section')" class="underline underline-offset-4 hover:text-coral transition-colors">Transparency</button></li>
-                </ul>
-              </div>
-
-              <div>
-                <p class="text-[11px] font-extrabold uppercase tracking-wider text-slateMuted mb-3" data-i18n="ft_follow">Follow Wasat Foundation</p>
-                <div class="flex flex-wrap items-center gap-2.5">
-                  <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook" class="w-10 h-10 rounded-full bg-lavender/40 text-indigoMain hover:bg-coral hover:text-white flex items-center justify-center transition-all hover:-translate-y-0.5"><i data-lucide="facebook" class="w-4 h-4"></i></a>
-                  <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram" class="w-10 h-10 rounded-full bg-lavender/40 text-indigoMain hover:bg-coral hover:text-white flex items-center justify-center transition-all hover:-translate-y-0.5"><i data-lucide="instagram" class="w-4 h-4"></i></a>
-                  <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube" class="w-10 h-10 rounded-full bg-lavender/40 text-indigoMain hover:bg-coral hover:text-white flex items-center justify-center transition-all hover:-translate-y-0.5"><i data-lucide="youtube" class="w-4 h-4"></i></a>
-                  <a href="https://wa.me/8801700000000" target="_blank" rel="noopener" aria-label="WhatsApp" class="w-10 h-10 rounded-full bg-lavender/40 text-indigoMain hover:bg-coral hover:text-white flex items-center justify-center transition-all hover:-translate-y-0.5"><i data-lucide="message-circle" class="w-4 h-4"></i></a>
-                  <a href="https://x.com" target="_blank" rel="noopener" aria-label="X Twitter" class="w-10 h-10 rounded-full bg-lavender/40 text-indigoMain hover:bg-coral hover:text-white flex items-center justify-center transition-all hover:-translate-y-0.5 font-display font-extrabold text-sm">𝕏</a>
-                </div>
-              </div>
-            </div>
-
-            <div class="md:col-span-7">
-              <h3 class="font-display text-3xl font-extrabold text-charcoal mb-2">
-                Stay
-                <span class="relative inline-block px-2">
-                  <span class="relative z-10">In Touch</span>
-                  <svg class="absolute inset-0 w-full h-full -z-0 scale-110" viewBox="0 0 150 48" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
-                    <ellipse cx="75" cy="24" rx="68" ry="19" stroke="#C9B6F2" stroke-width="5" transform="rotate(-2 75 24)" />
-                  </svg>
-                </span>
-              </h3>
-              <p class="text-xs sm:text-sm text-slateMuted mb-5" data-i18n="ft_sub">
-                Program updates, launch milestones, and opportunities sent your way. You can unsubscribe at any time.
-              </p>
-              <form id="newsletterForm" class="grid sm:grid-cols-2 gap-3">
-                <input name="name" type="text" required placeholder="First and Last Name" class="px-4 py-2.5 rounded-xl border border-indigoMain/30 text-sm focus:outline-none focus:border-indigoMain" />
-                <input name="email" type="email" required placeholder="Email Address" class="px-4 py-2.5 rounded-xl border border-indigoMain/30 text-sm focus:outline-none focus:border-indigoMain" />
-                <button type="submit" class="sm:col-span-2 py-3 rounded-full bg-coral hover:bg-coralDark text-white font-extrabold text-sm transition-colors shadow-sm" data-i18n="ft_btn">
-                  Subscribe
-                </button>
-              </form>
-            </div>
-          </div>
-
-          <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slateMuted">
-            <span>&copy; 2026–2028 Wasat Foundation (ওয়াসাত ফাউন্ডেশন) &bull; New York Prep &rarr; Feni, Bangladesh.</span>
-            <div class="flex gap-2 font-bold">
-              <button onclick="setLanguage('en')" class="px-3 py-1 rounded-full bg-lavender/40 text-charcoal hover:bg-indigoMain hover:text-white transition-colors">English</button>
-              <button onclick="setLanguage('bn')" class="px-3 py-1 rounded-full bg-lavender/40 text-charcoal font-bangla hover:bg-indigoMain hover:text-white transition-colors">বাংলা</button>
-            </div>
-          </div>
-
-          <!-- Legal / Compliance Policy Links -->
-          <div class="pt-4 mt-4 border-t border-borderSoft/70 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slateMuted">
-            <button type="button" onclick="openPolicyModal('privacy')" class="hover:text-indigoMain underline-offset-4 hover:underline">Privacy Policy</button>
-            <button type="button" onclick="openPolicyModal('accessibility')" class="hover:text-indigoMain underline-offset-4 hover:underline">Accessibility</button>
-            <button type="button" onclick="openPolicyModal('terms')" class="hover:text-indigoMain underline-offset-4 hover:underline">Terms and Conditions</button>
-            <button type="button" onclick="openPolicyModal('safeguarding')" class="hover:text-indigoMain underline-offset-4 hover:underline">Compliance &amp; Safeguarding for Children</button>
-            <button type="button" onclick="openPolicyModal('cookies')" class="hover:text-indigoMain underline-offset-4 hover:underline">Cookie Choices</button>
-            <button type="button" onclick="openPolicyModal('donations')" class="hover:text-indigoMain underline-offset-4 hover:underline">Donation &amp; Zakat Policy</button>
-            <button type="button" onclick="openPolicyModal('media')" class="hover:text-indigoMain underline-offset-4 hover:underline">Media &amp; Consent</button>
-          </div>
-        </footer>
-      </div>
+        <div class="pt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slateMuted">
+          <button type="button" onclick="openPolicyModal('privacy')" class="hover:text-indigoMain hover:underline">Privacy Policy</button>
+          <button type="button" onclick="openPolicyModal('accessibility')" class="hover:text-indigoMain hover:underline">Accessibility</button>
+          <button type="button" onclick="openPolicyModal('terms')" class="hover:text-indigoMain hover:underline">Terms and Conditions</button>
+          <button type="button" onclick="openPolicyModal('safeguarding')" class="hover:text-indigoMain hover:underline">Compliance &amp; Safeguarding for Children</button>
+          <button type="button" onclick="openPolicyModal('cookies')" class="hover:text-indigoMain hover:underline">Cookie Choices</button>
+          <button type="button" onclick="openPolicyModal('donations')" class="hover:text-indigoMain hover:underline">Donation &amp; Zakat Policy</button>
+          <button type="button" onclick="openPolicyModal('media')" class="hover:text-indigoMain hover:underline">Media &amp; Consent</button>
+        </div>
+      </footer>
     </div>
   </section>
 
-  <!-- Mobile Sticky Bottom Bar -->
-  <div class="fixed bottom-0 left-0 right-0 z-40 lg:hidden bg-white/95 backdrop-blur-md border-t border-borderSoft px-4 py-3 flex items-center justify-between shadow-lg">
-    <span class="font-display font-extrabold text-sm text-indigoMain">Wasat Foundation</span>
-    <button onclick="openDonationModal()" class="px-5 py-2 rounded-full bg-coral text-white text-xs font-extrabold" data-i18n="nav_donate">Donate Now</button>
+  <!-- UPDATE / BLOG READER MODAL WITH SOCIAL SHARE -->
+  <div id="updateModal" class="hidden fixed inset-0 z-[190] bg-charcoal/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-[32px] max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-borderSoft overflow-hidden">
+      <div class="relative shrink-0">
+        <img id="umImage" class="hidden w-full max-h-72 object-cover" alt="" />
+        <button type="button" onclick="closeUpdateModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/95 text-charcoal font-extrabold shadow-md hover:bg-lavender/40" aria-label="Close">✕</button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span id="umTag" class="px-3 py-1 rounded-full bg-lavender/45 text-indigoMain font-extrabold uppercase"></span>
+          <span id="umDate" class="text-slateMuted font-semibold"></span>
+        </div>
+        <h2 id="umTitle" class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal leading-tight"></h2>
+        <div id="umBody" class="text-sm sm:text-[15px] text-charcoal/90 leading-relaxed space-y-3 whitespace-pre-line"></div>
+      </div>
+      <div class="px-6 py-4 border-t border-borderSoft bg-lavender/15 flex flex-wrap items-center justify-between gap-3">
+        <span class="text-xs font-extrabold text-slateMuted uppercase">Share this update:</span>
+        <div id="umShareButtons" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+    </div>
   </div>
 
-  <!-- =====================================================
-       POLICY / COMPLIANCE MODAL
-       ===================================================== -->
-  <div id="policyModal" class="hidden fixed inset-0 z-[180] bg-charcoal/65 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="policyModalTitle">
+  <!-- POLICY MODAL -->
+  <div id="policyModal" class="hidden fixed inset-0 z-[180] bg-charcoal/65 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
     <div class="bg-white rounded-[32px] max-w-2xl w-full max-h-[82vh] flex flex-col shadow-2xl border border-borderSoft overflow-hidden">
       <div class="flex items-center justify-between px-6 py-4 border-b border-borderSoft">
         <h2 id="policyModalTitle" class="font-display font-extrabold text-lg text-charcoal">Policy</h2>
-        <button type="button" onclick="closePolicyModal()" class="px-3 py-1 rounded-full text-sm font-bold text-slateMuted hover:bg-lavender/30" aria-label="Close policy modal">✕</button>
+        <button type="button" onclick="closePolicyModal()" class="px-3 py-1 rounded-full text-sm font-bold text-slateMuted hover:bg-lavender/30">✕</button>
       </div>
       <div id="policyModalBody" class="p-6 overflow-y-auto text-sm text-charcoal space-y-3 leading-relaxed"></div>
-      <div class="px-6 py-4 border-t border-borderSoft flex justify-end gap-3 bg-lavender/15">
+      <div class="px-6 py-4 border-t border-borderSoft flex justify-end bg-lavender/15">
         <button type="button" onclick="closePolicyModal()" class="px-5 py-2 rounded-full bg-indigoMain text-white text-xs font-extrabold">Close</button>
       </div>
     </div>
   </div>
 
-  <!-- =====================================================
-       DONATION CHECKOUT MODAL (bKash, Nagad, Visa, Mastercard)
-       ===================================================== -->
-  <div id="donationModal" class="hidden fixed inset-0 z-[150] bg-charcoal/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-[32px] max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-borderSoft relative my-auto">
-      <button onclick="closeDonationModal()" class="absolute top-4 right-4 p-2 rounded-full hover:bg-lavender/35 text-charcoal" aria-label="Close"><i data-lucide="x" class="w-4 h-4"></i></button>
-
-      <div class="flex items-center gap-2 mb-2">
-        <span class="px-3 py-1 rounded-full bg-lavender/45 text-indigoMain text-[10px] font-extrabold uppercase tracking-wider">Secure Demo Checkout</span>
-      </div>
-      <h3 class="font-display text-2xl font-extrabold text-charcoal">Complete Your Donation</h3>
-      <p id="modalPledgeSummary" class="text-xs font-extrabold text-indigoMain bg-lavender/25 px-3.5 py-2 rounded-xl mt-3 border border-indigoMain/20">$50 Once &bull; Sadaqah</p>
-
-      <div class="mt-5">
-        <label class="block text-xs font-extrabold text-charcoal mb-2">Select Payment Method</label>
-        <div class="grid grid-cols-4 gap-2">
-          <button type="button" onclick="selectPaymentMethod('bKash')" data-pay="bKash" class="pay-btn py-2.5 px-1 rounded-xl border-2 border-coral bg-salmon/20 text-xs font-extrabold text-charcoal transition-all">bKash</button>
-          <button type="button" onclick="selectPaymentMethod('Nagad')" data-pay="Nagad" class="pay-btn py-2.5 px-1 rounded-xl border-2 border-borderSoft text-xs font-extrabold text-charcoal transition-all">Nagad</button>
-          <button type="button" onclick="selectPaymentMethod('Visa')" data-pay="Visa" class="pay-btn py-2.5 px-1 rounded-xl border-2 border-borderSoft text-xs font-extrabold text-charcoal transition-all">Visa</button>
-          <button type="button" onclick="selectPaymentMethod('Mastercard')" data-pay="Mastercard" class="pay-btn py-2.5 px-1 rounded-xl border-2 border-borderSoft text-xs font-extrabold text-charcoal transition-all">Master</button>
-        </div>
-      </div>
-
+  <!-- DONATION MODAL -->
+  <div id="donationModal" class="hidden fixed inset-0 z-[150] bg-charcoal/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-[32px] max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-borderSoft relative">
+      <button onclick="closeDonationModal()" class="absolute top-4 right-4 p-2 rounded-full hover:bg-lavender/35">✕</button>
+      <h3 class="font-display text-2xl font-extrabold text-charcoal">Complete Your Pledge</h3>
+      <p id="modalPledgeSummary" class="text-xs font-extrabold text-indigoMain bg-lavender/25 px-3.5 py-2 rounded-xl mt-3">$50 Once • Sadaqah</p>
       <form id="donationForm" class="space-y-3 mt-5">
-        <div class="grid sm:grid-cols-2 gap-3">
-          <input name="donorName" type="text" required placeholder="Full Name *" class="w-full px-4 py-2.5 rounded-xl border border-borderSoft text-sm focus:outline-none focus:border-indigoMain" />
-          <input name="donorEmail" type="email" required placeholder="Email Address *" class="w-full px-4 py-2.5 rounded-xl border border-borderSoft text-sm focus:outline-none focus:border-indigoMain" />
-        </div>
-
-        <div id="mobilePayFields" class="space-y-3 bg-lavender/20 p-4 rounded-2xl border border-lavender/60">
-          <p id="mobilePayInstruction" class="text-[11px] font-semibold text-charcoal">
-            Send Money to Wasat Foundation bKash Merchant: <b class="text-coral">+880 1700-000000</b> (Pre-launch demo number).
-          </p>
-          <div class="grid sm:grid-cols-2 gap-3">
-            <input name="mobileNumber" type="tel" placeholder="Sender Phone (01XXXXXXXXX)" class="w-full px-3.5 py-2 rounded-xl border border-borderSoft text-xs font-semibold bg-white focus:outline-none focus:border-indigoMain" />
-            <input name="trxId" type="text" placeholder="Transaction ID (TrxID)" class="w-full px-3.5 py-2 rounded-xl border border-borderSoft text-xs font-semibold bg-white focus:outline-none focus:border-indigoMain" />
-          </div>
-        </div>
-
-        <div id="cardPayFields" class="hidden space-y-3 bg-indigoMain/5 p-4 rounded-2xl border border-indigoMain/20">
-          <p class="text-[11px] font-semibold text-indigoMain">
-            Sandbox demo UI — never enter a real card number. Live gateway launches January 2028.
-          </p>
-          <input name="cardNumber" type="text" maxlength="19" placeholder="Card Number (0000 0000 0000 0000)" class="w-full px-3.5 py-2 rounded-xl border border-borderSoft text-xs font-semibold bg-white focus:outline-none focus:border-indigoMain" />
-          <div class="grid grid-cols-2 gap-3">
-            <input name="cardExpiry" type="text" maxlength="5" placeholder="MM/YY" class="w-full px-3.5 py-2 rounded-xl border border-borderSoft text-xs font-semibold bg-white focus:outline-none focus:border-indigoMain" />
-            <input name="cardCvv" type="text" maxlength="4" placeholder="CVV" class="w-full px-3.5 py-2 rounded-xl border border-borderSoft text-xs font-semibold bg-white focus:outline-none focus:border-indigoMain" />
-          </div>
-        </div>
-
-        <button type="submit" class="w-full py-3.5 rounded-full bg-coral hover:bg-coralDark text-white font-extrabold text-sm transition-colors shadow-md">
-          Confirm &amp; Generate Receipt
-        </button>
-        <p class="text-[10px] text-center text-slateMuted">Pre-launch notice: No real funds are charged today. Official live processing opens January 2028.</p>
+        <input name="donorName" type="text" required placeholder="Full Name *" class="w-full px-4 py-2.5 rounded-xl border border-borderSoft text-sm focus:outline-none focus:border-indigoMain" />
+        <input name="donorEmail" type="email" required placeholder="Email Address *" class="w-full px-4 py-2.5 rounded-xl border border-borderSoft text-sm focus:outline-none focus:border-indigoMain" />
+        <input name="donorNote" type="text" placeholder="Optional dedication / note" class="w-full px-4 py-2.5 rounded-xl border border-borderSoft text-sm focus:outline-none focus:border-indigoMain" />
+        <button type="submit" class="w-full py-3.5 rounded-full bg-coral hover:bg-coralDark text-white font-extrabold text-sm shadow-md">Confirm Pledge &amp; View Receipt</button>
       </form>
     </div>
   </div>
 
-  <!-- =====================================================
-       PRINTABLE DIGITAL DONATION RECEIPT MODAL
-       ===================================================== -->
-  <div id="receiptModal" class="hidden fixed inset-0 z-[170] bg-charcoal/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div id="receiptPrintArea" class="bg-white rounded-[32px] max-w-md w-full p-6 sm:p-8 shadow-2xl border-2 border-lavender relative">
-      <button onclick="closeReceiptModal()" class="no-print absolute top-4 right-4 p-2 rounded-full hover:bg-lavender/30 text-charcoal"><i data-lucide="x" class="w-4 h-4"></i></button>
-      <div class="text-center border-b border-borderSoft pb-5 mb-5">
-        <div class="font-arabic text-4xl font-bold text-indigoMain leading-none mb-1">وسط</div>
-        <h3 class="font-display text-xl font-extrabold text-charcoal">Wasat Foundation</h3>
-        <p class="text-xs text-slateMuted">Official Pre-Launch Digital Donation Receipt</p>
+  <!-- RECEIPT MODAL -->
+  <div id="receiptModal" class="hidden fixed inset-0 z-[195] bg-charcoal/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="receiptPrintArea" class="bg-white rounded-[32px] max-w-md w-full p-6 sm:p-8 shadow-2xl border border-borderSoft space-y-4">
+      <div class="text-center border-b border-borderSoft pb-4">
+        <div class="font-arabic text-3xl text-indigoMain font-bold">وسط</div>
+        <h3 class="font-display font-extrabold text-xl text-charcoal">Wasat Foundation Pledge Receipt</h3>
+        <p id="rcpRef" class="text-xs text-slateMuted mt-1"></p>
       </div>
-      <div class="space-y-2.5 text-sm">
-        <div class="flex justify-between"><span class="text-slateMuted">Receipt ID</span><b id="rcptId" class="text-indigoMain">WF-0000</b></div>
-        <div class="flex justify-between"><span class="text-slateMuted">Date</span><b id="rcptDate"></b></div>
-        <div class="flex justify-between"><span class="text-slateMuted">Donor</span><b id="rcptName"></b></div>
-        <div class="flex justify-between"><span class="text-slateMuted">Fund Category</span><b id="rcptCategory" class="text-coral"></b></div>
-        <div class="flex justify-between"><span class="text-slateMuted">Frequency</span><b id="rcptFreq"></b></div>
-        <div class="flex justify-between"><span class="text-slateMuted">Payment Method</span><b id="rcptMethod"></b></div>
-        <div class="flex justify-between"><span class="text-slateMuted">Ref / TrxID</span><b id="rcptRef"></b></div>
-        <div class="flex justify-between pt-3 border-t border-borderSoft text-base"><span class="font-extrabold">Amount</span><b id="rcptAmount" class="text-indigoMain font-display text-xl"></b></div>
+      <div class="text-xs space-y-2">
+        <div class="flex justify-between"><span class="text-slateMuted">Donor</span><strong id="rcpName"></strong></div>
+        <div class="flex justify-between"><span class="text-slateMuted">Email</span><strong id="rcpEmail"></strong></div>
+        <div class="flex justify-between"><span class="text-slateMuted">Fund Category</span><strong id="rcpCat"></strong></div>
+        <div class="flex justify-between"><span class="text-slateMuted">Frequency</span><strong id="rcpFreq"></strong></div>
+        <div class="flex justify-between text-base pt-2 border-t border-borderSoft"><span>Amount</span><strong id="rcpAmount" class="text-indigoMain"></strong></div>
       </div>
-      <p class="text-[11px] text-slateMuted text-center mt-5 italic">JazakAllahu Khayran for supporting balanced futures in Feni, Bangladesh.</p>
-      <div class="no-print grid grid-cols-2 gap-3 mt-6">
-        <button onclick="window.print()" class="py-2.5 rounded-full bg-indigoMain text-white text-xs font-extrabold flex items-center justify-center gap-1.5"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Print Receipt</button>
-        <button onclick="closeReceiptModal()" class="py-2.5 rounded-full border border-borderSoft text-charcoal text-xs font-extrabold hover:bg-lavender/30">Done</button>
+      <div class="flex gap-2 pt-2 no-print">
+        <button type="button" onclick="window.print()" class="flex-1 py-2.5 rounded-full bg-indigoMain text-white text-xs font-extrabold">Print / Save PDF</button>
+        <button type="button" onclick="document.getElementById('receiptModal').classList.add('hidden')" class="flex-1 py-2.5 rounded-full border border-borderSoft text-xs font-extrabold">Close</button>
       </div>
     </div>
   </div>
 
-  <!-- Firebase Optional Module + Core App Script -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'wasat-foundation';
-    let db = null;
-    let user = null;
-
-    async function initFirebase() {
-      try {
-        if (typeof __firebase_config === 'undefined') return;
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        db = getFirestore(app);
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          user = cred.user;
-        } else {
-          const cred = await signInAnonymously(auth);
-          user = cred.user;
-        }
-        await loadFromCloud();
-      } catch (err) {
-        console.warn('Running in in-memory mode (cloud backend unavailable):', err.message);
-      }
-    }
-
-    async function loadFromCloud() {
-      if (!db || !user) return;
-      try {
-        const donSnap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'donations'));
-        window.__state.donations = donSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        const volSnap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'volunteers'));
-        window.__state.volunteers = volSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        const subSnap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'subscribers'));
-        window.__state.subscribers = subSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        window.updateLedgerTotals();
-      } catch (e) {
-        console.warn('Cloud load skipped:', e.message);
-      }
-    }
-
-    window.saveToCloud = async function(colName, record) {
-      if (!db || !user) return;
-      try {
-        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', colName), record);
-      } catch (e) {
-        console.warn('Cloud save skipped:', e.message);
-      }
-    };
-
-    initFirebase();
-  </script>
-
   <script>
+    // =========================================================================
+    // SUPABASE SETUP: Replace SUPABASE_ANON_KEY with your actual "anon / public" key
+    // from Supabase Dashboard -> Project Settings -> API
+    // =========================================================================
+    const SUPABASE_URL = 'https://wltzygqskijiiljcappu.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_xB9xd162mxqfzpZMd7hW8A_o-FqJAYW';
+    const sb = (window.supabase && SUPABASE_ANON_KEY !== 'sb_publishable_xB9xd162mxqfzpZMd7hW8A_o-FqJAYW')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    let cachedUpdates = [];
+
+    function shareLinksHtml(post) {
+      const shareUrl = encodeURIComponent(window.location.origin + window.location.pathname + '?update=' + post.id);
+      const shareText = encodeURIComponent(`${post.title} — Wasat Foundation`);
+      return `
+        <a href="https://www.facebook.com/sharer/sharer.php?u=${shareUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-[#1877F2] text-white text-[11px] font-extrabold hover:opacity-90">Facebook</a>
+        <a href="https://wa.me/?text=${shareText}%20${shareUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-[#25D366] text-white text-[11px] font-extrabold hover:opacity-90">WhatsApp</a>
+        <a href="https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-charcoal text-white text-[11px] font-extrabold hover:opacity-90">X</a>
+        <button type="button" onclick="copyUpdateLink('${post.id}')" class="px-3 py-1.5 rounded-full border border-borderSoft bg-white text-charcoal text-[11px] font-extrabold hover:bg-lavender/30">Copy Link</button>
+      `;
+    }
+
+    function copyUpdateLink(id) {
+      const url = window.location.origin + window.location.pathname + '?update=' + id;
+      navigator.clipboard.writeText(url).then(() => showToast('Link copied to clipboard!'));
+    }
+
+    function renderUpdateCard(post, idx) {
+      const dt = new Date(post.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+      const img = post.image_url
+        ? `<img src="${post.image_url}" alt="${post.title}" class="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-105" />`
+        : `<div class="w-full h-48 bg-lavender/35 flex items-center justify-center text-indigoMain font-extrabold text-sm">Wasat Foundation Update</div>`;
+      return `
+        <article class="group bg-white rounded-3xl border border-borderSoft overflow-hidden shadow-sm card-hover flex flex-col">
+          <div class="overflow-hidden cursor-pointer" onclick="openUpdateModal(${idx})">${img}</div>
+          <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+            <div class="cursor-pointer" onclick="openUpdateModal(${idx})">
+              <div class="flex items-center gap-2 text-[11px] mb-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-lavender/45 text-indigoMain font-extrabold uppercase">${post.tag || 'Weekly Update'}</span>
+                <span class="text-slateMuted font-semibold">${dt}</span>
+              </div>
+              <h3 class="font-display font-extrabold text-lg text-charcoal group-hover:text-indigoMain transition-colors">${post.title}</h3>
+              <p class="text-xs text-slateMuted mt-1.5 line-clamp-3 leading-relaxed">${post.body}</p>
+            </div>
+            <div class="pt-3 border-t border-borderSoft flex flex-wrap items-center gap-1.5">
+              ${shareLinksHtml(post)}
+            </div>
+          </div>
+        </article>`;
+    }
+
+    async function loadUpdates() {
+      const homeEl = document.getElementById('homeUpdatesPreview');
+      const gridEl = document.getElementById('updatesGrid');
+      if (!sb) {
+        const msg = `<div class="col-span-full text-center py-8 text-xs text-slateMuted bg-white rounded-2xl border border-borderSoft p-5">Paste your Supabase <b>anon</b> key into <code>index.html</code> to display live weekly updates here.</div>`;
+        if (homeEl) homeEl.innerHTML = msg;
+        if (gridEl) gridEl.innerHTML = msg;
+        return;
+      }
+
+      const { data, error } = await sb
+        .from('updates')
+        .select('*')
+        .eq('published', true)
+        .order('created_at', { ascending: false });
+
+      if (error || !data || !data.length) {
+        const empty = `<div class="col-span-full text-center py-8 text-xs text-slateMuted">No updates published yet. Check back soon!</div>`;
+        if (homeEl) homeEl.innerHTML = empty;
+        if (gridEl) gridEl.innerHTML = empty;
+        return;
+      }
+
+      cachedUpdates = data;
+      if (homeEl) homeEl.innerHTML = data.slice(0, 3).map((p, i) => renderUpdateCard(p, i)).join('');
+      if (gridEl) gridEl.innerHTML = data.map((p, i) => renderUpdateCard(p, i)).join('');
+
+      const params = new URLSearchParams(window.location.search);
+      const targetId = params.get('update');
+      if (targetId) {
+        const foundIdx = data.findIndex(p => p.id === targetId);
+        if (foundIdx >= 0) {
+          navigate('updates');
+          openUpdateModal(foundIdx);
+        }
+      }
+    }
+
+    function openUpdateModal(idx) {
+      const post = cachedUpdates[idx];
+      if (!post) return;
+      const img = document.getElementById('umImage');
+      if (post.image_url) {
+        img.src = post.image_url;
+        img.classList.remove('hidden');
+      } else {
+        img.classList.add('hidden');
+      }
+      document.getElementById('umTag').textContent = post.tag || 'Weekly Update';
+      document.getElementById('umDate').textContent = new Date(post.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+      document.getElementById('umTitle').textContent = post.title;
+      document.getElementById('umBody').textContent = post.body;
+      document.getElementById('umShareButtons').innerHTML = shareLinksHtml(post);
+      document.getElementById('updateModal').classList.remove('hidden');
+    }
+
+    function closeUpdateModal() {
+      document.getElementById('updateModal').classList.add('hidden');
+    }
+
+    // Core UI State & Ledger
     const state = {
       lang: 'en',
       currency: 'USD',
       category: 'Sadaqah',
       freq: 'Once',
       amount: 50,
-      paymentMethod: 'bKash',
-      donations: [],
-      volunteers: [],
-      subscribers: []
+      raisedSadaqah: 0,
+      raisedZakat: 0
     };
-    window.__state = state;
-
-    const PRESETS = {
-      USD: [25, 50, 100],
-      BDT: [1000, 2500, 5000]
-    };
+    const PRESETS = { USD: [25, 50, 100], BDT: [1000, 2500, 5000] };
+    function sym() { return state.currency === 'USD' ? '$' : '৳'; }
 
     const I18N = {
       en: {
         nav_home: 'Home', nav_about: 'About Us', nav_model: 'Our Model', nav_programs: 'Programs',
-        nav_journey: 'Journey', nav_involved: 'Get Involved', nav_donate: 'Donate Now',
+        nav_updates: 'Updates', nav_journey: 'Journey', nav_involved: 'Get Involved', nav_donate: 'Donate Now',
         hero_badge: 'Phase 1 Pre-Launch • Feni, Bangladesh',
         hero_h1: 'Building Balanced Futures. Empowering Young Lives.',
         hero_sub: 'Rooted in Ummatan Wasatan, Wasat Foundation is launching a residential educational orphanage in Feni, Bangladesh—setup in December 2027, official launch January 2028.',
-        hero_btn2: 'Explore Our Model',
-        hero_trust: 'bKash • Nagad • Visa • Mastercard Ready',
-        box_title: 'Donation & Pledge Box',
-        box_once: 'Once', box_monthly: 'Monthly',
-        box_status: 'Live Gateway: Jan 2028',
-        qh_badge: 'Sacred Inspiration',
+        hero_cta_updates: 'Latest Updates',
+        hero_trust_1: '100% Zakat Segregation',
+        hero_trust_2: 'Feni Pilot Launch: Jan 2028',
+        box_title: 'Donation & Pledge Box', box_once: 'Once', box_monthly: 'Monthly', box_status: 'Live Gateway: Jan 2028',
         qh_title: 'Quran & Hadith on Caring for Orphans',
         qh_sub: 'Our mission is anchored in divine guidance calling us to honor, protect, and uplift orphaned children.',
-        mis_title: 'Not Just Shelter. A Balanced Future.',
-        mis_sub: 'We blend secular schooling, deep Islamic character development (Tarbiyah), and practical ICT skills so every child graduates independent and principled.',
-        pil1_t: 'Modern Education', pil1_d: 'Formal schooling, structured evening tutoring, and local scholarships supporting 10–15 non-residential students.',
-        pil2_t: 'Islamic Tarbiyah', pil2_d: 'Daily Fajr & Quran circles, compassionate mentorship, and practical Akhlaq character building without harsh pressure.',
-        pil3_t: 'Digital Empowerment', pil3_d: 'Hands-on computer literacy, typing, and coding skills preparing youth for higher education and careers after age 18.',
-        bp_title: 'Phase 1 Pilot Blueprint', bp_sub: 'Lean, minimalist 3-room apartment setup designed for long-term sustainability. (Visual inspiration photos shown.)',
-        sch_title: 'Daily Schedule (4:30 AM – 10 PM)',
-        tp_title: 'Three-Pocket Financial Ledger',
-        pf_title: 'Support Our Mission',
-        pf_sub: 'The time for balanced youth futures in Feni, Bangladesh is now—stay connected ahead of our January 2028 launch.',
-        ft_follow: 'Follow Wasat Foundation',
-        ft_sub: 'Program updates, launch milestones, and opportunities sent your way. You can unsubscribe at any time.',
-        ft_btn: 'Subscribe'
+        bp_title: 'Phase 1 Pilot Blueprint',
+        bp_sub: 'Lean, minimalist 3-room apartment setup designed for long-term sustainability.'
       },
       bn: {
-        nav_home: 'হোম', nav_about: 'আমাদের সম্পর্কে', nav_model: 'আমাদের মডেল', nav_programs: 'কর্মসূচি',
-        nav_journey: 'যাত্রা', nav_involved: 'যুক্ত হোন', nav_donate: 'দান করুন',
-        hero_badge: 'ফেজ ১ প্রাক-উদ্বোধন • ফেনী, বাংলাদেশ',
-        hero_h1: 'ভারসাম্যপূর্ণ ভবিষ্যৎ গড়ি। তরুণ জীবন আলোকিত করি।',
-        hero_sub: 'উম্মাতান ওয়াসাতান আদর্শে ফেনী, বাংলাদেশে আনুষ্ঠানিক শিক্ষা, ইসলামি তারবিয়াহ ও আইসিটি দক্ষতার সমন্বিত আবাসিক এতিমখানা—প্রস্তুতি ডিসেম্বর ২০২৭, উদ্বোধন জানুয়ারি ২০২৮।',
-        hero_btn2: 'আমাদের মডেল দেখুন',
-        hero_trust: 'বিকাশ • নগদ • ভিসা • মাস্টারকার্ড প্রস্তুত',
-        box_title: 'দান ও প্রতিশ্রুতি বক্স',
-        box_once: 'এককালীন', box_monthly: 'মাসিক',
-        box_status: 'লাইভ গেটওয়ে: জানু ২০২৮',
-        qh_badge: 'পবিত্র অনুপ্রেরণা',
-        qh_title: 'এতিমদের প্রতি কুরআন ও হাদিসের বাণী',
-        qh_sub: 'এতিম শিশুদের সম্মান, সুরক্ষা ও কল্যাণে কুরআন ও সুন্নাহর নির্দেশনাই আমাদের মূল প্রেরণা।',
-        mis_title: 'শুধু আশ্রয় নয়, একটি ভারসাম্যপূর্ণ ভবিষ্যৎ।',
-        mis_sub: 'স্কুল শিক্ষা, ইসলামি তারবিয়াহ ও বাস্তবমুখী আইসিটি দক্ষতার সমন্বয়ে প্রতিটি শিশুকে স্বাবলম্বী ও নীতিবান হিসেবে গড়ে তোলা।',
-        pil1_t: 'আধুনিক শিক্ষা', pil1_d: 'আনুষ্ঠানিক স্কুল শিক্ষা, সন্ধ্যার টিউশন ও ১০–১৫ জন অনাবাসিক শিক্ষার্থীর জন্য বৃত্তি কর্মসূচি।',
-        pil2_t: 'ইসলামি তারবিয়াহ', pil2_d: 'প্রতিদিন ফজর ও কুরআন পাঠ, ভালোবাসাপূর্ণ মেন্টরশিপ এবং বাস্তবমুখী আখলাক চর্চা।',
-        pil3_t: 'ডিজিটাল দক্ষতা', pil3_d: 'কম্পিউটার লিটারেসি, টাইপিং ও কোডিং প্রশিক্ষণ যা ১৮ বছরের পর উচ্চশিক্ষা ও ক্যারিয়ারে সহায়ক।',
-        bp_title: 'ফেজ ১ পাইলট ব্লুপ্রিন্ট', bp_sub: 'দীর্ঘমেয়াদী টেকসই পরিচালনার জন্য ৩-রুমের সাশ্রয়ী অ্যাপার্টমেন্ট বিন্যাস।',
-        sch_title: 'দৈনন্দিন রুটিন (ভোর ৪:৩০ – রাত ১০টা)',
-        tp_title: '৩-পকেট স্বচ্ছ লেজার সিস্টেম',
-        pf_title: 'আমাদের মিশনের পাশে থাকুন',
-        pf_sub: 'ফেনীতে একটি শিক্ষিত ও আদর্শ প্রজন্ম গড়তে জানুয়ারি ২০২৮ উদ্বোধনের আগে আমাদের সাথে যুক্ত থাকুন।',
-        ft_follow: 'সোশ্যাল মিডিয়ায় যুক্ত থাকুন',
-        ft_sub: 'প্রোগ্রাম আপডেট, উদ্বোধনের অগ্রগতি ও স্বেচ্ছাসেবার সুযোগ পেতে যুক্ত থাকুন।',
-        ft_btn: 'সাবস্ক্রাইব'
+        nav_home: 'হোম', nav_about: 'আমাদের সম্পর্কে', nav_model: 'আমাদের মডেল', nav_programs: 'প্রোগ্রাম',
+        nav_updates: 'আপডেট', nav_journey: 'যাত্রা', nav_involved: 'যুক্ত হোন', nav_donate: 'দান করুন',
+        hero_badge: 'ফেজ ১ প্রি-লঞ্চ • ফেনী, বাংলাদেশ',
+        hero_h1: 'ভারসাম্যপূর্ণ ভবিষ্যৎ গঠন। তরুণ জীবনের ক্ষমতায়ন।',
+        hero_sub: 'উম্মাতান ওয়াসাতান আদর্শে অনুপ্রাণিত হয়ে ওয়াসাত ফাউন্ডেশন ফেনীতে একটি আবাসিক শিক্ষামূলক এতিমখানা চালু করছে—প্রস্তুতি ডিসেম্বর ২০২৭, উদ্বোধন জানুয়ারি ২০২৮।',
+        hero_cta_updates: 'সর্বশেষ আপডেট',
+        hero_trust_1: '১০০% যাকাত পৃথকীকরণ',
+        hero_trust_2: 'ফেনী পাইলট উদ্বোধন: জানুয়ারি ২০২৮',
+        box_title: 'দান ও প্রতিশ্রুতি বক্স', box_once: 'এককালীন', box_monthly: 'মাসিক', box_status: 'লাইভ গেটওয়ে: জানুয়ারি ২০২৮',
+        qh_title: 'এতিমদের যত্ন সম্পর্কে কুরআন ও হাদিস',
+        qh_sub: 'আমাদের লক্ষ্য এতিম শিশুদের সম্মান, সুরক্ষা এবং উন্নয়নের ঐশী নির্দেশনায় প্রতিষ্ঠিত।',
+        bp_title: 'ফেজ ১ পাইলট ব্লুপ্রিন্ট',
+        bp_sub: 'দীর্ঘমেয়াদী স্থায়িত্বের জন্য পরিকল্পিত ৩-কক্ষের পরিচ্ছন্ন অ্যাপার্টমেন্ট সেটআপ।'
       }
     };
 
-    const POLICY_COOKIE_KEY = 'wasat_cookie_preferences_v1';
-
-    function getCookiePreferences() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(POLICY_COOKIE_KEY));
-        return {
-          necessary: true,
-          functional: Boolean(saved && saved.functional),
-          analytics: Boolean(saved && saved.analytics)
-        };
-      } catch {
-        return { necessary: true, functional: true, analytics: false };
-      }
+    function applyTranslations(lang) {
+      const dict = I18N[lang] || I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
     }
-
-    function saveCookiePreferences(functional, analytics) {
-      const prefs = {
-        necessary: true,
-        functional: Boolean(functional),
-        analytics: Boolean(analytics),
-        updatedAt: new Date().toISOString()
-      };
-      localStorage.setItem(POLICY_COOKIE_KEY, JSON.stringify(prefs));
-      closePolicyModal();
-      showToast('Cookie preferences saved.');
-    }
-
-    const POLICIES = {
-      privacy: {
-        title: 'Privacy Policy',
-        html: `
-          <p><strong>Effective Date:</strong> December 2026</p>
-          <p>Wasat Foundation collects only the information you voluntarily submit—such as name, email, pledge details, or volunteer applications—to respond to inquiries, process pledges, and share program updates.</p>
-          <p>We do not sell personal data. Infrastructure and storage may rely on providers such as Supabase and Cloudflare under contractual safeguards.</p>
-          <p>To request access, correction, or deletion of your submission, contact our team via the Get Involved page.</p>
-        `
-      },
-      accessibility: {
-        title: 'Accessibility Statement',
-        html: `
-          <p>Wasat Foundation aims to keep <code>wasatfoundationbd.org</code> usable across screen sizes, keyboards, and assistive technologies, supporting both English and Bangla.</p>
-          <p>If you encounter contrast, focus, or navigation issues, share the section and device details via Get Involved so we can fix them.</p>
-        `
-      },
-      terms: {
-        title: 'Terms and Conditions',
-        html: `
-          <p>By using <code>wasatfoundationbd.org</code>, you agree to use the site lawfully and not disrupt its availability, security, or content integrity.</p>
-          <p>Program timelines (including the Feni residential setup and January 2028 launch targets) are informational and subject to operational updates.</p>
-        `
-      },
-      safeguarding: {
-        title: 'Compliance & Safeguarding for Children',
-        html: `
-          <p>Child protection is foundational to our residential education mission. We prohibit exploitation, abuse, neglect, or unauthorized contact involving minors.</p>
-          <p>Volunteers, staff, and visitors are subject to vetting, supervision, and reporting obligations. We avoid publishing exact residential addresses, schedules, or identifying details of children online.</p>
-        `
-      },
-      cookies: {
-        title: 'Cookie Choices',
-        html: `
-          <p>Manage how browser storage and cookies are used on this site. Strictly necessary storage stays enabled so core navigation and language settings work.</p>
-          <label class="flex items-center gap-2 pt-2">
-            <input type="checkbox" checked disabled />
-            <span><strong>Strictly Necessary</strong> (language &amp; basic session state)</span>
-          </label>
-          <label class="flex items-center gap-2">
-            <input id="prefFunctional" type="checkbox" />
-            <span><strong>Functional</strong> (remembering UI preferences)</span>
-          </label>
-          <label class="flex items-center gap-2">
-            <input id="prefAnalytics" type="checkbox" />
-            <span><strong>Analytics</strong> (aggregated traffic measurement)</span>
-          </label>
-          <div class="flex flex-wrap gap-2 pt-4">
-            <button type="button" onclick="saveCookiePreferences(false, false)" class="px-4 py-2 rounded-full border border-borderSoft text-xs font-bold">Reject Optional</button>
-            <button type="button" onclick="saveCookiePreferences(document.getElementById('prefFunctional').checked, document.getElementById('prefAnalytics').checked)" class="px-4 py-2 rounded-full bg-coral text-white text-xs font-extrabold">Save Choices</button>
-            <button type="button" onclick="saveCookiePreferences(true, true)" class="px-4 py-2 rounded-full bg-indigoMain text-white text-xs font-extrabold">Accept All</button>
-          </div>
-        `
-      },
-      donations: {
-        title: 'Donation, Refund & Zakat Policy',
-        html: `
-          <p>Pledge records shown before payment gateway activation are pre-launch indicators. Once live payment rails are active, designated funds (such as Zakat vs. Sadaqah/General) are tracked separately according to their stated purpose.</p>
-          <p>If a duplicate or erroneous transaction occurs, contact us promptly with the transaction reference so we can review refund or reallocation options.</p>
-        `
-      },
-      media: {
-        title: 'Photo, Video & Media Consent Policy',
-        html: `
-          <p>Images of facilities, classrooms, and activities are published with dignity and safety in mind. Identifiable media of minors requires appropriate guardian/institutional authorization.</p>
-        `
-      }
-    };
-
-    function openPolicyModal(key) {
-      const policy = POLICIES[key];
-      if (!policy) return;
-      document.getElementById('policyModalTitle').textContent = policy.title;
-      document.getElementById('policyModalBody').innerHTML = policy.html;
-
-      if (key === 'cookies') {
-        const prefs = getCookiePreferences();
-        const funcEl = document.getElementById('prefFunctional');
-        const anaEl = document.getElementById('prefAnalytics');
-        if (funcEl) funcEl.checked = prefs.functional;
-        if (anaEl) anaEl.checked = prefs.analytics;
-      }
-
-      const modal = document.getElementById('policyModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closePolicyModal() {
-      const modal = document.getElementById('policyModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function sym() { return state.currency === 'USD' ? '$' : '৳'; }
 
     function renderPresetAmounts() {
       const grid = document.getElementById('presetAmountsGrid');
-      const list = PRESETS[state.currency];
-      grid.innerHTML = list.map(a => `
-        <button type="button" onclick="setAmount(${a})" data-amt="${a}"
-          class="amt-btn py-2.5 rounded-xl border-2 text-xs sm:text-sm font-extrabold transition-all ${state.amount === a ? 'border-indigoMain bg-lavender/35 text-indigoMain' : 'border-borderSoft text-charcoal hover:border-indigoMain'}">
-          ${sym()}${a.toLocaleString()}
-        </button>
-      `).join('') + `
-        <button type="button" onclick="setAmount('other')" data-amt="other"
-          class="amt-btn py-2.5 rounded-xl border-2 text-xs font-extrabold transition-all border-borderSoft text-charcoal hover:border-indigoMain">
-          Other
-        </button>`;
+      if (!grid) return;
+      grid.innerHTML = PRESETS[state.currency].map(a => `
+        <button type="button" onclick="setAmount(${a})" class="py-2.5 rounded-xl border-2 text-xs font-extrabold transition-all ${state.amount === a ? 'border-indigoMain bg-lavender/35 text-indigoMain' : 'border-borderSoft hover:border-lavender'}">${sym()}${a.toLocaleString()}</button>
+      `).join('') + `<button type="button" onclick="setAmount('other')" class="py-2.5 rounded-xl border-2 text-xs font-extrabold border-borderSoft hover:border-lavender">Other</button>`;
     }
 
-    function setCurrency(curr) {
-      state.currency = curr;
-      state.amount = PRESETS[curr][1];
-      document.getElementById('currUsdBtn').className = curr === 'USD' ? 'px-2.5 py-1 rounded-full bg-indigoMain text-white transition-all' : 'px-2.5 py-1 rounded-full text-charcoal transition-all';
-      document.getElementById('currBdtBtn').className = curr === 'BDT' ? 'px-2.5 py-1 rounded-full bg-indigoMain text-white transition-all' : 'px-2.5 py-1 rounded-full text-charcoal transition-all';
-      document.getElementById('customAmountWrap').classList.add('hidden');
+    function setCurrency(c) {
+      state.currency = c;
+      state.amount = PRESETS[c][1];
+      document.getElementById('currUsdBtn').className = `px-2.5 py-1 rounded-full transition-all ${c === 'USD' ? 'bg-indigoMain text-white' : 'text-charcoal'}`;
+      document.getElementById('currBdtBtn').className = `px-2.5 py-1 rounded-full transition-all ${c === 'BDT' ? 'bg-indigoMain text-white' : 'text-charcoal'}`;
       renderPresetAmounts();
       updateBoxLabels();
     }
 
-    function setLanguage(lang) {
-      state.lang = lang;
-      document.body.classList.toggle('lang-bn', lang === 'bn');
-      document.getElementById('btnLangEn').className = lang === 'en' ? 'px-2.5 py-1 rounded-full bg-indigoMain text-white transition-all' : 'px-2.5 py-1 rounded-full text-charcoal transition-all';
-      document.getElementById('btnLangBn').className = lang === 'bn' ? 'px-2.5 py-1 rounded-full bg-indigoMain text-white font-bangla transition-all' : 'px-2.5 py-1 rounded-full text-charcoal font-bangla transition-all';
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const k = el.dataset.i18n;
-        if (I18N[lang][k]) el.textContent = I18N[lang][k];
-      });
-      updateBoxLabels();
-      showToast(lang === 'bn' ? 'বাংলা ভাষা সক্রিয় হয়েছে।' : 'Switched to English.');
-    }
-
-    function setCategory(cat) {
-      state.category = cat;
+    function setCategory(c) {
+      state.category = c;
       document.querySelectorAll('.cat-btn').forEach(b => {
-        b.className = b.dataset.cat === cat
+        b.className = b.dataset.cat === c
           ? 'cat-btn py-2 rounded-xl bg-coral text-white transition-all'
           : 'cat-btn py-2 rounded-xl text-charcoal hover:bg-white transition-all';
       });
       updateBoxLabels();
     }
 
-    function setFreq(freq) {
-      state.freq = freq;
+    function setFreq(f) {
+      state.freq = f;
       document.querySelectorAll('.freq-btn').forEach(b => {
-        b.className = b.dataset.freq === freq
+        b.className = b.dataset.freq === f
           ? 'freq-btn py-2 rounded-xl bg-indigoMain text-white transition-all'
           : 'freq-btn py-2 rounded-xl text-charcoal hover:bg-lavender/30 transition-all';
       });
       updateBoxLabels();
     }
 
-    function setAmount(amt) {
+    function setAmount(a) {
       const wrap = document.getElementById('customAmountWrap');
-      document.querySelectorAll('.amt-btn').forEach(b => {
-        b.className = b.dataset.amt === String(amt)
-          ? 'amt-btn py-2.5 rounded-xl border-2 border-indigoMain bg-lavender/35 text-xs sm:text-sm font-extrabold text-indigoMain transition-all'
-          : 'amt-btn py-2.5 rounded-xl border-2 border-borderSoft text-xs sm:text-sm font-extrabold text-charcoal hover:border-indigoMain transition-all';
-      });
-      if (amt === 'other') {
-        wrap.classList.remove('hidden');
-        state.amount = Number(document.getElementById('customAmountInput').value) || 0;
-        document.getElementById('customAmountInput').focus();
-      } else {
-        wrap.classList.add('hidden');
-        state.amount = amt;
-      }
+      if (a === 'other') { wrap.classList.remove('hidden'); }
+      else { wrap.classList.add('hidden'); state.amount = a; }
+      renderPresetAmounts();
       updateBoxLabels();
     }
 
-    function updateCustomAmount(val) {
-      state.amount = Math.max(0, Number(val) || 0);
-      updateBoxLabels();
-    }
+    function updateCustomAmount(v) { state.amount = Math.max(0, Number(v) || 0); updateBoxLabels(); }
 
     function updateBoxLabels() {
       const amtStr = state.amount > 0 ? `${sym()}${state.amount.toLocaleString()}` : `${sym()}—`;
-      document.getElementById('boxCtaLabel').textContent = state.lang === 'bn'
-        ? `${amtStr} দান করুন (${state.category})`
-        : `Donate ${amtStr} ${state.category}`;
-      document.getElementById('modalPledgeSummary').textContent = `${amtStr} ${state.freq} • ${state.category} (${state.currency})`;
+      const cta = document.getElementById('boxCtaLabel');
+      const sum = document.getElementById('modalPledgeSummary');
+      if (cta) cta.textContent = `Donate ${amtStr} ${state.category}`;
+      if (sum) sum.textContent = `${amtStr} ${state.freq} • ${state.category}`;
+      const hint = document.getElementById('impactHint');
+      if (hint) {
+        hint.textContent = state.category === 'Zakat'
+          ? '100% segregated under Tamlik rules for eligible orphans.'
+          : state.category === 'Education'
+            ? 'Helps cover school tuition, books, and ICT training supplies.'
+            : 'Supports meals, care, and operations for our Feni pilot children.';
+      }
     }
 
-    function selectPaymentMethod(method) {
-      state.paymentMethod = method;
-      document.querySelectorAll('.pay-btn').forEach(b => {
-        b.className = b.dataset.pay === method
-          ? 'pay-btn py-2.5 px-1 rounded-xl border-2 border-coral bg-salmon/20 text-xs font-extrabold text-charcoal transition-all'
-          : 'pay-btn py-2.5 px-1 rounded-xl border-2 border-borderSoft text-xs font-extrabold text-charcoal hover:border-indigoMain transition-all';
-      });
-      const isMobile = method === 'bKash' || method === 'Nagad';
-      document.getElementById('mobilePayFields').classList.toggle('hidden', !isMobile);
-      document.getElementById('cardPayFields').classList.toggle('hidden', isMobile);
-      if (isMobile) {
-        document.getElementById('mobilePayInstruction').innerHTML =
-          `Send Money to Wasat Foundation ${method} Merchant: <b class="text-coral">+880 1700-000000</b> (Pre-launch demo).`;
-      }
+    function setLanguage(lang) {
+      state.lang = lang;
+      document.body.classList.toggle('lang-bn', lang === 'bn');
+      document.getElementById('btnLangEn').className = `px-2.5 py-1 rounded-full transition-all ${lang === 'en' ? 'bg-indigoMain text-white' : 'text-charcoal'}`;
+      document.getElementById('btnLangBn').className = `px-2.5 py-1 rounded-full font-bangla transition-all ${lang === 'bn' ? 'bg-indigoMain text-white' : 'text-charcoal'}`;
+      applyTranslations(lang);
+      showToast(lang === 'bn' ? 'বাংলা ভাষা সক্রিয় হয়েছে।' : 'Switched to English.');
     }
 
     function navigate(view) {
@@ -1343,129 +977,87 @@
       setTimeout(() => { observeReveals(); lucide.createIcons(); }, 40);
     }
 
-    function scrollToSection(id) {
-      navigate('home');
-      setTimeout(() => {
-        const el = document.getElementById(id);
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 120);
-    }
-
     function toggleMobileMenu() { document.getElementById('mobileMenu').classList.toggle('hidden'); }
-    function openDonationModal() { updateBoxLabels(); document.getElementById('donationModal').classList.remove('hidden'); }
+    function openDonationModal() { document.getElementById('donationModal').classList.remove('hidden'); }
     function closeDonationModal() { document.getElementById('donationModal').classList.add('hidden'); }
-    function closeReceiptModal() { document.getElementById('receiptModal').classList.add('hidden'); }
 
     function showToast(msg) {
       const c = document.getElementById('toastContainer');
       const d = document.createElement('div');
-      d.className = 'pointer-events-auto bg-indigoMain text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2 border border-lavender/40';
-      d.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-salmon shrink-0"></i><span>${msg}</span>`;
+      d.className = 'pointer-events-auto bg-indigoMain text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-bold';
+      d.textContent = msg;
       c.appendChild(d);
-      lucide.createIcons();
-      setTimeout(() => d.remove(), 4000);
+      setTimeout(() => d.remove(), 3500);
     }
 
-    document.getElementById('donationForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const f = new FormData(e.target);
-      const ref = (state.paymentMethod === 'bKash' || state.paymentMethod === 'Nagad')
-        ? (f.get('trxId') || 'DEMO-' + Math.floor(100000 + Math.random() * 900000))
-        : (state.paymentMethod.toUpperCase() + '-****');
-      const record = {
-        receiptId: 'WF-' + Math.floor(10000 + Math.random() * 90000),
-        date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }),
-        name: f.get('donorName'),
-        email: f.get('donorEmail'),
-        category: state.category,
-        frequency: state.freq,
-        currency: state.currency,
-        amount: state.amount || 0,
-        method: state.paymentMethod,
-        ref
-      };
-      state.donations.unshift(record);
-      if (window.saveToCloud) await window.saveToCloud('donations', record);
+    const POLICIES = {
+      privacy: { title: 'Privacy Policy', html: '<p>We collect only information you voluntarily submit (such as pledge records or volunteer forms) and never sell or trade personal data. You may request deletion of your contact details at any time.</p>' },
+      accessibility: { title: 'Accessibility Statement', html: '<p>Wasat Foundation aims to keep wasatfoundationbd.org legible, keyboard-friendly, and usable across mobile and desktop assistive technologies.</p>' },
+      terms: { title: 'Terms and Conditions', html: '<p>By using wasatfoundationbd.org, you agree to use the site lawfully. Pilot timelines and pre-launch pledges are informational until official gateway activation in January 2028.</p>' },
+      safeguarding: { title: 'Compliance & Safeguarding for Children', html: '<p>Child protection is foundational to our mission. All staff and volunteers undergo vetting, code-of-conduct review, and mandatory incident reporting obligations.</p>' },
+      cookies: { title: 'Cookie Choices', html: '<p>Minimal browser storage may be used for language preferences and UI state. No third-party advertising trackers are used.</p>' },
+      donations: { title: 'Donation & Zakat Policy', html: '<p>Designated funds (Zakat vs. Sadaqah/General) are tracked in separate pockets. Zakat funds are distributed strictly under Tamlik rules to eligible beneficiaries.</p>' },
+      media: { title: 'Media & Consent Policy', html: '<p>Identifiable photos or stories of minors require appropriate guardian and institutional authorization prior to publication.</p>' }
+    };
 
-      e.target.reset();
+    function openPolicyModal(key) {
+      const p = POLICIES[key];
+      if (!p) return;
+      document.getElementById('policyModalTitle').textContent = p.title;
+      document.getElementById('policyModalBody').innerHTML = p.html;
+      document.getElementById('policyModal').classList.remove('hidden');
+      document.getElementById('policyModal').classList.add('flex');
+    }
+
+    function closePolicyModal() {
+      document.getElementById('policyModal').classList.add('hidden');
+      document.getElementById('policyModal').classList.remove('flex');
+    }
+
+    document.getElementById('donationForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const name = fd.get('donorName');
+      const email = fd.get('donorEmail');
+      const usdEq = state.currency === 'USD' ? state.amount : Math.round(state.amount / 120);
+      if (state.category === 'Zakat') state.raisedZakat += usdEq;
+      else state.raisedSadaqah += usdEq;
+      document.getElementById('ledgerSadaqahTotal').textContent = `$${state.raisedSadaqah.toLocaleString()} logged`;
+      document.getElementById('ledgerZakatTotal').textContent = `$${state.raisedZakat.toLocaleString()} logged`;
+      document.getElementById('liveRaisedLabel').textContent = `Raised: $${(state.raisedSadaqah + state.raisedZakat).toLocaleString()} (Pre-Launch)`;
+      document.getElementById('rcpRef').textContent = 'Ref: WF-' + Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('rcpName').textContent = name;
+      document.getElementById('rcpEmail').textContent = email;
+      document.getElementById('rcpCat').textContent = state.category;
+      document.getElementById('rcpFreq').textContent = state.freq;
+      document.getElementById('rcpAmount').textContent = `${sym()}${state.amount.toLocaleString()}`;
       closeDonationModal();
-      updateLedgerTotals();
-
-      document.getElementById('rcptId').textContent = record.receiptId;
-      document.getElementById('rcptDate').textContent = record.date;
-      document.getElementById('rcptName').textContent = record.name;
-      document.getElementById('rcptCategory').textContent = record.category;
-      document.getElementById('rcptFreq').textContent = record.frequency;
-      document.getElementById('rcptMethod').textContent = record.method;
-      document.getElementById('rcptRef').textContent = record.ref;
-      document.getElementById('rcptAmount').textContent = `${record.currency === 'USD' ? '$' : '৳'}${record.amount.toLocaleString()}`;
       document.getElementById('receiptModal').classList.remove('hidden');
-      lucide.createIcons();
-      showToast('Donation recorded & digital receipt generated!');
-    });
-
-    document.getElementById('volunteerForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const f = new FormData(e.target);
-      const record = {
-        name: f.get('name'),
-        email: f.get('email'),
-        interest: f.get('interest'),
-        message: f.get('message'),
-        status: 'Pending',
-        date: new Date().toLocaleDateString()
-      };
-      state.volunteers.unshift(record);
-      if (window.saveToCloud) await window.saveToCloud('volunteers', record);
+      showToast('Pledge recorded!');
       e.target.reset();
-      showToast('Volunteer application submitted!');
     });
 
-    document.getElementById('newsletterForm').addEventListener('submit', async (e) => {
+    document.getElementById('volunteerForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const f = new FormData(e.target);
-      const record = { name: f.get('name'), email: f.get('email'), date: new Date().toLocaleDateString() };
-      state.subscribers.unshift(record);
-      if (window.saveToCloud) await window.saveToCloud('subscribers', record);
       e.target.reset();
-      showToast('Subscribed to milestone updates!');
+      showToast('Application submitted! Thank you for reaching out.');
     });
 
-    function updateLedgerTotals() {
-      let totalUsd = 0, sadaqahUsd = 0, zakatUsd = 0;
-      state.donations.forEach(d => {
-        const usdEq = d.currency === 'USD' ? d.amount : Math.round(d.amount / 120);
-        totalUsd += usdEq;
-        if (d.category === 'Zakat') zakatUsd += usdEq;
-        else sadaqahUsd += usdEq;
-      });
-      document.getElementById('liveRaisedLabel').textContent = `Raised: $${totalUsd.toLocaleString()} (Pre-Launch)`;
-      document.getElementById('ledgerSadaqahTotal').textContent = `$${sadaqahUsd.toLocaleString()} logged`;
-      document.getElementById('ledgerZakatTotal').textContent = `$${zakatUsd.toLocaleString()} logged`;
-      document.getElementById('heroProgressBar').style.width = `${Math.min(100, Math.max(4, (totalUsd / 15000) * 100))}%`;
-    }
-    window.updateLedgerTotals = updateLedgerTotals;
-
-    let revealObs;
     function observeReveals() {
       if (!('IntersectionObserver' in window)) {
         document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
         return;
       }
-      if (revealObs) revealObs.disconnect();
-      revealObs = new IntersectionObserver(entries => entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          revealObs.unobserve(entry.target);
-        }
+      const obs = new IntersectionObserver(entries => entries.forEach(en => {
+        if (en.isIntersecting) { en.target.classList.add('visible'); obs.unobserve(en.target); }
       }), { threshold: 0.1 });
-      document.querySelectorAll('.view-section.active .reveal').forEach(el => revealObs.observe(el));
+      document.querySelectorAll('.view-section.active .reveal').forEach(el => obs.observe(el));
     }
 
     renderPresetAmounts();
     updateBoxLabels();
-    updateLedgerTotals();
     observeReveals();
+    loadUpdates();
     lucide.createIcons();
   </script>
 </body>
