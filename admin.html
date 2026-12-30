@@ -101,48 +101,83 @@
           <input type="hidden" id="editPostId" value="" />
           <input type="hidden" id="existingImageUrl" value="" />
 
-          <div class="grid sm:grid-cols-3 gap-4">
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-bold text-charcoal mb-1.5">Post Title *</label>
-              <input id="postTitle" type="text" required placeholder="e.g., Week 4: Study Hall Desks & Books Ready!" class="w-full px-4 py-2.5 rounded-xl border border-borderSoft text-sm focus:outline-none focus:border-indigoMain" />
+          <!-- Facebook-style Composer Header -->
+          <div class="flex items-center justify-between gap-3 pb-2 border-b border-borderSoft">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-indigoMain text-white flex items-center justify-center font-extrabold text-sm">WF</div>
+              <div>
+                <div class="text-sm font-extrabold text-charcoal">Wasat Foundation Admin</div>
+                <div class="text-[11px] text-slateMuted">Publish to Weekly Updates / News Blog</div>
+              </div>
             </div>
-            <div>
-              <label class="block text-xs font-bold text-charcoal mb-1.5">Category / Tag</label>
-              <select id="postTag" class="w-full px-4 py-2.5 rounded-xl border border-borderSoft text-sm bg-white focus:outline-none focus:border-indigoMain">
+            <div class="flex items-center gap-2">
+              <select id="postTag" class="px-3 py-1.5 rounded-full border border-borderSoft text-xs font-bold bg-white focus:outline-none focus:border-indigoMain">
                 <option value="Weekly Update">Weekly Update</option>
+                <option value="Milestone">Milestone</option>
+                <option value="Feni Setup">Feni Setup</option>
+                <option value="Community">Community</option>
                 <option value="Progress">Progress</option>
                 <option value="Announcement">Announcement</option>
                 <option value="Education">Education</option>
-                <option value="Community">Community</option>
               </select>
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-charcoal mb-1.5">Update / Blog Text *</label>
-            <textarea id="postBody" rows="5" required placeholder="Write your update here... Use blank lines to separate paragraphs." class="w-full px-4 py-3 rounded-xl border border-borderSoft text-sm leading-relaxed focus:outline-none focus:border-indigoMain"></textarea>
+            <label class="block text-xs font-bold text-charcoal mb-1.5">Headline / Title *</label>
+            <input id="postTitle" type="text" required oninput="updateLivePreview()" placeholder="What's new this week? (e.g., Week 52: Study Hall & ICT Setup)" class="w-full px-4 py-2.5 rounded-xl border border-borderSoft text-sm font-semibold focus:outline-none focus:border-indigoMain" />
           </div>
 
-          <!-- Photo Upload (Facebook-style) -->
           <div>
-            <label class="block text-xs font-bold text-charcoal mb-1.5">Photo (uploads straight to Supabase Storage)</label>
-            <label class="flex flex-col items-center justify-center w-full border-2 border-dashed border-indigoMain/30 bg-lavender/10 hover:bg-lavender/20 rounded-2xl p-5 cursor-pointer transition-colors">
+            <label class="block text-xs font-bold text-charcoal mb-1.5">Post Content *</label>
+            <textarea id="postBody" rows="5" required placeholder="Share weekly progress, photos, or milestones with your community..." oninput="updateLivePreview()" class="w-full px-4 py-3 rounded-xl border border-borderSoft text-sm leading-relaxed focus:outline-none focus:border-indigoMain"></textarea>
+          </div>
+
+          <!-- Facebook-style Photo Upload + Drag & Drop + Remove -->
+          <div id="photoDropZone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)" class="border-2 border-dashed border-indigoMain/30 bg-lavender/10 hover:bg-lavender/20 rounded-2xl p-5 transition-colors">
+            <label class="flex flex-col items-center justify-center w-full cursor-pointer">
               <input id="postImageInput" type="file" accept="image/*" class="hidden" onchange="previewSelectedImage(this)" />
               <div id="uploadPlaceholder" class="text-center space-y-1">
                 <i data-lucide="image-plus" class="w-7 h-7 text-indigoMain mx-auto"></i>
-                <p class="text-xs font-bold text-indigoMain">Click to choose a photo</p>
-                <p class="text-[11px] text-slateMuted">JPG, PNG, or WebP</p>
+                <p class="text-xs font-bold text-indigoMain">Add photos/media — click to browse or drag &amp; drop</p>
+                <p class="text-[11px] text-slateMuted">JPG, PNG, or WebP (uploads to Supabase Storage)</p>
               </div>
-              <img id="imagePreview" class="hidden max-h-60 rounded-xl object-cover shadow-sm" alt="Selected preview" />
+              <img id="imagePreview" class="hidden max-h-64 rounded-xl object-cover shadow-sm" alt="Selected preview" />
             </label>
+            <div id="removePhotoWrap" class="hidden mt-3 flex justify-center">
+              <button type="button" onclick="clearSelectedImage()" class="px-3.5 py-1.5 rounded-full bg-white border border-red-200 text-red-600 text-xs font-bold hover:bg-red-50">Remove Photo</button>
+            </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
-            <label class="inline-flex items-center gap-2 text-xs font-bold text-charcoal cursor-pointer">
-              <input id="postPublished" type="checkbox" checked class="w-4 h-4 accent-indigoMain" />
-              Publish immediately on website
-            </label>
+          <!-- Publish Date & Time Scheduling -->
+          <div class="grid sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-borderSoft">
+            <div>
+              <label class="block text-xs font-bold text-charcoal mb-1.5">Publish Date &amp; Time</label>
+              <input id="postScheduleAt" type="datetime-local" onchange="updateLivePreview()" class="w-full px-3.5 py-2 rounded-xl border border-borderSoft text-xs font-semibold bg-white focus:outline-none focus:border-indigoMain" />
+              <p class="text-[10px] text-slateMuted mt-1">Leave as current time to publish right away, or pick a future time.</p>
+            </div>
+            <div class="flex flex-col justify-center gap-2">
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-charcoal cursor-pointer">
+                <input id="postPublished" type="checkbox" checked onchange="updateLivePreview()" class="w-4 h-4 accent-indigoMain" />
+                Visible on public website
+              </label>
+              <span id="scheduleStatusBadge" class="text-[11px] font-bold text-indigoMain">Status: Ready to publish</span>
+            </div>
+          </div>
 
+          <!-- Live Facebook-style Post Preview -->
+          <div class="border border-borderSoft rounded-2xl p-4 bg-white">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slateMuted mb-2">Live Card Preview</div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span id="previewTag" class="px-2.5 py-0.5 rounded-full bg-lavender/45 text-indigoMain text-[10px] font-extrabold">Weekly Update</span>
+              <span id="previewTime" class="text-[11px] text-slateMuted">Just now</span>
+            </div>
+            <h4 id="previewTitle" class="font-extrabold text-sm text-charcoal">Your headline will appear here</h4>
+            <p id="previewBody" class="text-xs text-slateMuted mt-1 whitespace-pre-line">Your weekly update text will preview here as you type.</p>
+            <img id="previewCardImg" class="hidden mt-3 w-full max-h-56 object-cover rounded-xl border border-borderSoft" alt="Preview card image" />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
             <button type="submit" id="publishBtn" class="px-7 py-3 rounded-full bg-coral hover:bg-coralDark text-white font-extrabold text-sm transition-all shadow-md inline-flex items-center gap-2">
               <i data-lucide="send" class="w-4 h-4"></i>
               <span id="publishBtnText">Publish Update</span>
@@ -213,7 +248,8 @@
         errEl.textContent = error.message;
         errEl.classList.remove('hidden');
       } else {
-        checkSession();
+        setDefaultScheduleTime();
+    checkSession();
       }
     });
 
@@ -222,14 +258,98 @@
       checkSession();
     }
 
+    function setDefaultScheduleTime() {
+      const el = document.getElementById('postScheduleAt');
+      if (!el) return;
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      el.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      updateLivePreview();
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      document.getElementById('photoDropZone').classList.add('border-indigoMain', 'bg-lavender/30');
+    }
+
+    function handleDragLeave(e) {
+      e.preventDefault();
+      document.getElementById('photoDropZone').classList.remove('border-indigoMain', 'bg-lavender/30');
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      handleDragLeave(e);
+      const input = document.getElementById('postImageInput');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        input.files = e.dataTransfer.files;
+        previewSelectedImage(input);
+      }
+    }
+
+    function clearSelectedImage() {
+      const input = document.getElementById('postImageInput');
+      if (input) input.value = '';
+      document.getElementById('existingImageUrl').value = '';
+      document.getElementById('imagePreview').classList.add('hidden');
+      document.getElementById('uploadPlaceholder').classList.remove('hidden');
+      document.getElementById('removePhotoWrap').classList.add('hidden');
+      updateLivePreview();
+    }
+
+    function updateLivePreview() {
+      const title = document.getElementById('postTitle')?.value.trim() || 'Your headline will appear here';
+      const body = document.getElementById('postBody')?.value.trim() || 'Your weekly update text will preview here as you type.';
+      const tag = document.getElementById('postTag')?.value || 'Weekly Update';
+      const schedVal = document.getElementById('postScheduleAt')?.value;
+      const published = document.getElementById('postPublished')?.checked;
+
+      document.getElementById('previewTitle').textContent = title;
+      document.getElementById('previewBody').textContent = body;
+      document.getElementById('previewTag').textContent = tag;
+
+      let timeText = 'Just now';
+      let isScheduled = false;
+      if (schedVal) {
+        const dt = new Date(schedVal);
+        if (!Number.isNaN(dt.getTime())) {
+          timeText = dt.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+          isScheduled = dt.getTime() > Date.now() + 60000;
+        }
+      }
+      document.getElementById('previewTime').textContent = timeText;
+      const statusEl = document.getElementById('scheduleStatusBadge');
+      if (statusEl) {
+        statusEl.textContent = !published
+          ? 'Status: Saved as Draft'
+          : isScheduled
+            ? `Status: Scheduled for ${timeText}`
+            : 'Status: Will publish immediately';
+      }
+
+      const fileImg = document.getElementById('imagePreview');
+      const existingUrl = document.getElementById('existingImageUrl')?.value;
+      const previewImg = document.getElementById('previewCardImg');
+      const src = (!fileImg.classList.contains('hidden') && fileImg.src) ? fileImg.src : (existingUrl || '');
+      if (src) {
+        previewImg.src = src;
+        previewImg.classList.remove('hidden');
+      } else {
+        previewImg.classList.add('hidden');
+      }
+    }
+
     function previewSelectedImage(input) {
       const file = input.files && input.files[0];
       const img = document.getElementById('imagePreview');
       const placeholder = document.getElementById('uploadPlaceholder');
+      const removeWrap = document.getElementById('removePhotoWrap');
       if (file) {
         img.src = URL.createObjectURL(file);
         img.classList.remove('hidden');
         placeholder.classList.add('hidden');
+        if (removeWrap) removeWrap.classList.remove('hidden');
+        updateLivePreview();
       }
     }
 
@@ -239,8 +359,10 @@
       document.getElementById('existingImageUrl').value = '';
       document.getElementById('imagePreview').classList.add('hidden');
       document.getElementById('uploadPlaceholder').classList.remove('hidden');
+      document.getElementById('removePhotoWrap').classList.add('hidden');
       document.getElementById('publishBtnText').textContent = 'Publish Update';
       document.getElementById('cancelEditBtn').classList.add('hidden');
+      setDefaultScheduleTime();
     }
 
     document.getElementById('postForm').addEventListener('submit', async (e) => {
